@@ -244,7 +244,8 @@ class AuthGate extends StatelessWidget {
               ),
             ),
           Authenticated() => const HomePage(),
-          Unauthenticated() || AuthFailure() => const LoginPage(),
+          Unauthenticated() || AuthFailure() || RegistrationSuccess() =>
+            const LoginPage(),
         };
       },
     );

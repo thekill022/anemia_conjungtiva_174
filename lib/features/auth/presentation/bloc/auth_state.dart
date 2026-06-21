@@ -42,3 +42,14 @@ final class AuthFailure extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+final class RegistrationSuccess extends AuthState {
+  final String message;
+
+  const RegistrationSuccess({
+    this.message = 'Registrasi berhasil. Silakan login.',
+  });
+
+  @override
+  List<Object?> get props => [message];
+}
