@@ -59,21 +59,68 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> getCurrentUser() async {
     final response = await apiClient.get<Map<String, dynamic>>('/auth/me');
 
-    return UserModel.fromJson(response);
+    return UserModel.fromJson(_extractUserData(response));
   }
 
   (UserModel, String) _parseAuthResponse(Map<String, dynamic> response) {
-    final token = response['token']?.toString();
-    final userData = response['user'];
+    final payload = _unwrapData(response);
+    final token = _extractToken(payload) ?? _extractToken(response);
+    final userData = _extractUserData(payload);
 
     if (token == null || token.isEmpty) {
       throw const FormatException('Token tidak ditemukan dalam response');
     }
 
-    if (userData is! Map<String, dynamic>) {
-      throw const FormatException('Data user tidak valid');
+    return (UserModel.fromJson(userData), token);
+  }
+
+  Map<String, dynamic> _unwrapData(Map<String, dynamic> response) {
+    final data = response['data'];
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    return response;
+  }
+
+  String? _extractToken(Map<String, dynamic> response) {
+    for (final key in ['token', 'access_token', 'accessToken']) {
+      final value = response[key]?.toString();
+      if (value != null && value.isNotEmpty) {
+        return value;
+      }
     }
 
-    return (UserModel.fromJson(userData), token);
+    for (final key in ['authorization', 'authorisation']) {
+      final value = response[key];
+      if (value is Map<String, dynamic>) {
+        final token = value['token']?.toString();
+        if (token != null && token.isNotEmpty) {
+          return token;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic> _extractUserData(Map<String, dynamic> response) {
+    final userData = response['user'];
+    if (userData is Map<String, dynamic>) {
+      return userData;
+    }
+
+    final data = response['data'];
+    if (data is Map<String, dynamic>) {
+      final nestedUserData = data['user'];
+      if (nestedUserData is Map<String, dynamic>) {
+        return nestedUserData;
+      }
+    }
+
+    if (response.containsKey('email') || response.containsKey('name')) {
+      return response;
+    }
+
+    throw const FormatException('Data user tidak valid');
   }
 }
