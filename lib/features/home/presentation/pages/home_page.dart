@@ -31,10 +31,7 @@ class HomePage extends StatelessWidget {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Unauthenticated) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const SizedBox.shrink()),
-              (_) => false,
-            );
+            Navigator.of(context).popUntil((route) => route.isFirst);
           }
         },
         child: Padding(
