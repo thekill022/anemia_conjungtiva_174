@@ -34,7 +34,7 @@ class HomePage extends StatelessWidget {
             Navigator.of(context).popUntil((route) => route.isFirst);
           }
         },
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
