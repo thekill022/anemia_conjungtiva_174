@@ -60,7 +60,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) => emit(AuthFailure(failure.message)),
-      (_) => emit(const RegistrationSuccess()),
+      (user) => emit(Authenticated(user)),
     );
   }
 
@@ -80,7 +80,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) => emit(AuthFailure(failure.message)),
-      (user) => emit(Authenticated(user)),
+      (_) => emit(const RegistrationSuccess()),
     );
   }
 
