@@ -1,0 +1,21 @@
+import 'package:equatable/equatable.dart';
+
+sealed class ScreeningHistoryEvent extends Equatable {
+  const ScreeningHistoryEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class FetchScreeningHistoryRequested extends ScreeningHistoryEvent {
+  const FetchScreeningHistoryRequested();
+}
+
+final class FetchScreeningHistoryDetailRequested extends ScreeningHistoryEvent {
+  final String id;
+
+  const FetchScreeningHistoryDetailRequested({required this.id});
+
+  @override
+  List<Object?> get props => [id];
+}

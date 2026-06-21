@@ -1,0 +1,41 @@
+import 'package:equatable/equatable.dart';
+import 'package:final_ucp/features/anemia_screening/domain/entities/screening_result_entity.dart';
+import 'package:final_ucp/features/screening_history/domain/entities/screening_history_entity.dart';
+
+sealed class ScreeningHistoryState extends Equatable {
+  const ScreeningHistoryState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class ScreeningHistoryInitial extends ScreeningHistoryState {}
+
+final class ScreeningHistoryLoading extends ScreeningHistoryState {}
+
+final class ScreeningHistoryLoaded extends ScreeningHistoryState {
+  final List<ScreeningHistoryEntity> history;
+
+  const ScreeningHistoryLoaded({required this.history});
+
+  @override
+  List<Object?> get props => [history];
+}
+
+final class ScreeningHistoryDetailLoaded extends ScreeningHistoryState {
+  final ScreeningResultEntity detail;
+
+  const ScreeningHistoryDetailLoaded({required this.detail});
+
+  @override
+  List<Object?> get props => [detail];
+}
+
+final class ScreeningHistoryError extends ScreeningHistoryState {
+  final String message;
+
+  const ScreeningHistoryError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

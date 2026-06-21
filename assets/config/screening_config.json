@@ -1,0 +1,6 @@
+{
+  "imageWeight": 0.6,
+  "questionnaireWeight": 0.4,
+  "lowRiskThreshold": 0.33,
+  "mediumRiskThreshold": 0.66
+}
