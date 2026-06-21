@@ -136,6 +136,68 @@ void main() {
     );
   });
 
+  group('RegisterRequested', () {
+    const tName = 'Test User';
+    const tEmail = 'test@example.com';
+    const tPassword = 'password123';
+
+    blocTest<AuthBloc, AuthState>(
+      'emits [AuthLoading, RegistrationSuccess] when register succeeds',
+      setUp: () {
+        when(
+          () => mockRegister(
+            const RegisterParams(
+              name: tName,
+              email: tEmail,
+              password: tPassword,
+            ),
+          ),
+        ).thenAnswer((_) async => const Right(tUser));
+      },
+      build: () => bloc,
+      act: (bloc) => bloc.add(
+        const RegisterRequested(
+          name: tName,
+          email: tEmail,
+          password: tPassword,
+        ),
+      ),
+      expect: () => [
+        const AuthLoading(),
+        const RegistrationSuccess(),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'emits [AuthLoading, AuthFailure] when register fails',
+      setUp: () {
+        when(
+          () => mockRegister(
+            const RegisterParams(
+              name: tName,
+              email: tEmail,
+              password: tPassword,
+            ),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(ServerFailure('Email already exists', 409)),
+        );
+      },
+      build: () => bloc,
+      act: (bloc) => bloc.add(
+        const RegisterRequested(
+          name: tName,
+          email: tEmail,
+          password: tPassword,
+        ),
+      ),
+      expect: () => [
+        const AuthLoading(),
+        const AuthFailure('Email already exists'),
+      ],
+    );
+  });
+
   group('LogoutRequested', () {
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Unauthenticated] when logout succeeds',
