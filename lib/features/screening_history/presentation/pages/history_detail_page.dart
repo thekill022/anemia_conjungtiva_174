@@ -9,10 +9,7 @@ import 'package:intl/intl.dart';
 class HistoryDetailPage extends StatefulWidget {
   final String screeningId;
 
-  const HistoryDetailPage({
-    super.key,
-    required this.screeningId,
-  });
+  const HistoryDetailPage({super.key, required this.screeningId});
 
   @override
   State<HistoryDetailPage> createState() => _HistoryDetailPageState();
@@ -23,8 +20,8 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
   void initState() {
     super.initState();
     context.read<ScreeningHistoryBloc>().add(
-          FetchScreeningHistoryDetailRequested(id: widget.screeningId),
-        );
+      FetchScreeningHistoryDetailRequested(id: widget.screeningId),
+    );
   }
 
   Color _riskColor(RiskLevel level) {
@@ -49,17 +46,59 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
     }
   }
 
+  Future<void> _confirmDelete() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Hapus Riwayat'),
+            content: const Text('Yakin ingin menghapus riwayat skrining ini?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Hapus'),
+              ),
+            ],
+          ),
+    );
+
+    if (confirm == true && mounted) {
+      context.read<ScreeningHistoryBloc>().add(
+        DeleteScreeningHistoryRequested(id: widget.screeningId),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detail Riwayat'),
-      ),
-      body: BlocBuilder<ScreeningHistoryBloc, ScreeningHistoryState>(
+      appBar: AppBar(title: const Text('Detail Riwayat')),
+      body: BlocConsumer<ScreeningHistoryBloc, ScreeningHistoryState>(
+        listener: (context, state) {
+          if (state is ScreeningHistoryDeleteSuccess) {
+            final messenger = ScaffoldMessenger.of(context);
+            Navigator.pop(context, true);
+            messenger.showSnackBar(
+              const SnackBar(content: Text('Riwayat berhasil dihapus')),
+            );
+          } else if (state is ScreeningHistoryError) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+          }
+        },
         builder: (context, state) {
           if (state is ScreeningHistoryLoading ||
               state is ScreeningHistoryInitial) {
             return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state is ScreeningHistoryDeleteSuccess) {
+            return const SizedBox.shrink();
           }
 
           if (state is ScreeningHistoryError) {
@@ -71,6 +110,7 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
           }
 
           final detail = state.detail;
+          final riskColor = _riskColor(detail.riskLevel);
 
           return Padding(
             padding: const EdgeInsets.all(16),
@@ -78,13 +118,9 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Card(
-                  color: _riskColor(detail.riskLevel).withValues(alpha: 0.1),
+                  color: riskColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: _riskColor(detail.riskLevel),
-                      width: 2,
-                    ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -95,20 +131,24 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: _riskColor(detail.riskLevel),
+                            color: Colors.white,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Skor Akhir: ${(detail.finalScore * 100).toStringAsFixed(1)}%',
-                          style: const TextStyle(fontSize: 16),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
                         ),
                         if (detail.createdAt != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            DateFormat('dd MMMM yyyy, HH:mm')
-                                .format(detail.createdAt!),
-                            style: TextStyle(color: Colors.grey[600]),
+                            DateFormat(
+                              'dd MMMM yyyy, HH:mm',
+                            ).format(detail.createdAt!),
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ],
                       ],
@@ -136,6 +176,17 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
                       ],
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: _confirmDelete,
+                  icon: const Icon(Icons.delete),
+                  label: const Text('Hapus Riwayat'),
                 ),
               ],
             ),
