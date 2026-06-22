@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:final_ucp/core/network/api_client.dart';
 import 'package:final_ucp/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:final_ucp/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:final_ucp/features/auth/data/models/user_model.dart';
 import 'package:final_ucp/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:final_ucp/features/auth/domain/entities/user_entity.dart';
 import 'package:mocktail/mocktail.dart';
@@ -54,6 +55,39 @@ void main() {
       );
       verify(() => apiClient.setAuthToken('jwt')).called(1);
       verifyNever(() => remoteDataSource.getCurrentUser());
+    });
+  });
+
+  group('login', () {
+    test('saves jwt and sets API auth token when login succeeds', () async {
+      const userModel = UserModel(
+        id: '1',
+        name: 'Test User',
+        email: 'test@example.com',
+      );
+
+      when(
+        () => remoteDataSource.login(
+          email: 'test@example.com',
+          password: 'password123',
+        ),
+      ).thenAnswer((_) async => (userModel, 'jwt'));
+      when(() => localDataSource.setToken('jwt')).thenAnswer((_) async {});
+      when(() => apiClient.setAuthToken('jwt')).thenReturn(null);
+
+      final result = await repository.login(
+        email: 'test@example.com',
+        password: 'password123',
+      );
+
+      expect(
+        result,
+        const Right(
+          UserEntity(id: '1', name: 'Test User', email: 'test@example.com'),
+        ),
+      );
+      verify(() => localDataSource.setToken('jwt')).called(1);
+      verify(() => apiClient.setAuthToken('jwt')).called(1);
     });
   });
 }
