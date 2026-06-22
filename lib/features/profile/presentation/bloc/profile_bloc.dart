@@ -9,10 +9,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final GetProfile getProfile;
   final UpdateProfile updateProfile;
 
-  ProfileBloc({
-    required this.getProfile,
-    required this.updateProfile,
-  }) : super(ProfileInitial()) {
+  ProfileBloc({required this.getProfile, required this.updateProfile})
+    : super(ProfileInitial()) {
     on<FetchProfileRequested>(_onFetchProfile);
     on<UpdateProfileRequested>(_onUpdateProfile);
   }
@@ -38,7 +36,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(ProfileLoading());
 
     final result = await updateProfile(
-      UpdateProfileParams(name: event.name, email: event.email),
+      UpdateProfileParams(
+        name: event.name,
+        email: event.email,
+        age: event.age,
+        dateOfBirth: event.dateOfBirth,
+      ),
     );
 
     result.fold(

@@ -11,6 +11,8 @@ abstract class AuthRemoteDataSource {
     required String name,
     required String email,
     required String password,
+    required int age,
+    required DateTime dateOfBirth,
   });
 
   Future<UserModel> getCurrentUser();
@@ -28,10 +30,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }) async {
     final response = await apiClient.post<Map<String, dynamic>>(
       '/auth/login',
-      body: {
-        'email': email,
-        'password': password,
-      },
+      body: {'email': email, 'password': password},
     );
 
     return _parseAuthResponse(response);
@@ -42,6 +41,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String name,
     required String email,
     required String password,
+    required int age,
+    required DateTime dateOfBirth,
   }) async {
     final response = await apiClient.post<Map<String, dynamic>>(
       '/auth/register',
@@ -49,6 +50,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'name': name,
         'email': email,
         'password': password,
+        'age': age,
+        'date_of_birth': _formatDateOnly(dateOfBirth),
       },
     );
 
@@ -60,6 +63,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await apiClient.get<Map<String, dynamic>>('/auth/me');
 
     return UserModel.fromJson(_extractUserData(response));
+  }
+
+  String _formatDateOnly(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
   }
 
   (UserModel, String) _parseAuthResponse(Map<String, dynamic> response) {

@@ -7,6 +7,7 @@ class ProfileEntity extends Equatable {
   final String name;
   final String email;
   final Gender? gender;
+  final int? age;
   final DateTime? dateOfBirth;
 
   const ProfileEntity({
@@ -14,6 +15,7 @@ class ProfileEntity extends Equatable {
     required this.name,
     required this.email,
     this.gender,
+    this.age,
     this.dateOfBirth,
   });
 
@@ -22,6 +24,7 @@ class ProfileEntity extends Equatable {
     String? name,
     String? email,
     Gender? gender,
+    int? age,
     DateTime? dateOfBirth,
   }) {
     return ProfileEntity(
@@ -29,10 +32,11 @@ class ProfileEntity extends Equatable {
       name: name ?? this.name,
       email: email ?? this.email,
       gender: gender ?? this.gender,
+      age: age ?? this.age,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, email, gender, dateOfBirth];
+  List<Object?> get props => [id, name, email, gender, age, dateOfBirth];
 }

@@ -54,44 +54,41 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Authenticated] when user is already logged in',
       setUp: () {
-        when(() => mockGetCurrentUser(const NoParams()))
-            .thenAnswer((_) async => const Right(tUser));
+        when(
+          () => mockGetCurrentUser(const NoParams()),
+        ).thenAnswer((_) async => const Right(tUser));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const AppStarted()),
-      expect: () => [
-        const AuthLoading(),
-        const Authenticated(tUser),
-      ],
+      expect: () => [const AuthLoading(), const Authenticated(tUser)],
     );
 
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Unauthenticated] when no saved session',
       setUp: () {
-        when(() => mockGetCurrentUser(const NoParams()))
-            .thenAnswer((_) async => const Right(null));
+        when(
+          () => mockGetCurrentUser(const NoParams()),
+        ).thenAnswer((_) async => const Right(null));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const AppStarted()),
-      expect: () => [
-        const AuthLoading(),
-        const Unauthenticated(),
-      ],
+      expect: () => [const AuthLoading(), const Unauthenticated()],
     );
 
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Unauthenticated] when checking session fails',
       setUp: () {
-        when(() => mockGetCurrentUser(const NoParams())).thenAnswer(
-          (_) async => const Left(NetworkFailure('Network error')),
-        );
+        when(
+          () => mockGetCurrentUser(const NoParams()),
+        ).thenAnswer((_) async => const Left(NetworkFailure('Network error')));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const AppStarted()),
-      expect: () => [
-        const AuthLoading(),
-        const Unauthenticated(message: 'Network error'),
-      ],
+      expect:
+          () => [
+            const AuthLoading(),
+            const Unauthenticated(message: 'Network error'),
+          ],
     );
   });
 
@@ -102,37 +99,36 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Authenticated] when login succeeds',
       setUp: () {
-        when(() => mockLogin(const LoginParams(email: tEmail, password: tPassword)))
-            .thenAnswer((_) async => const Right(tUser));
+        when(
+          () =>
+              mockLogin(const LoginParams(email: tEmail, password: tPassword)),
+        ).thenAnswer((_) async => const Right(tUser));
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(const LoginRequested(
-        email: tEmail,
-        password: tPassword,
-      )),
-      expect: () => [
-        const AuthLoading(),
-        const Authenticated(tUser),
-      ],
+      act:
+          (bloc) => bloc.add(
+            const LoginRequested(email: tEmail, password: tPassword),
+          ),
+      expect: () => [const AuthLoading(), const Authenticated(tUser)],
     );
 
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, AuthFailure] when login fails',
       setUp: () {
-        when(() => mockLogin(const LoginParams(email: tEmail, password: tPassword)))
-            .thenAnswer(
+        when(
+          () =>
+              mockLogin(const LoginParams(email: tEmail, password: tPassword)),
+        ).thenAnswer(
           (_) async => const Left(ServerFailure('Invalid credentials', 401)),
         );
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(const LoginRequested(
-        email: tEmail,
-        password: tPassword,
-      )),
-      expect: () => [
-        const AuthLoading(),
-        const AuthFailure('Invalid credentials'),
-      ],
+      act:
+          (bloc) => bloc.add(
+            const LoginRequested(email: tEmail, password: tPassword),
+          ),
+      expect:
+          () => [const AuthLoading(), const AuthFailure('Invalid credentials')],
     );
   });
 
@@ -140,32 +136,36 @@ void main() {
     const tName = 'Test User';
     const tEmail = 'test@example.com';
     const tPassword = 'password123';
+    const tAge = 20;
+    final tDateOfBirth = DateTime(2006, 1, 1);
 
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, RegistrationSuccess] when register succeeds',
       setUp: () {
         when(
           () => mockRegister(
-            const RegisterParams(
+            RegisterParams(
               name: tName,
               email: tEmail,
               password: tPassword,
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
             ),
           ),
         ).thenAnswer((_) async => const Right(tUser));
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(
-        const RegisterRequested(
-          name: tName,
-          email: tEmail,
-          password: tPassword,
-        ),
-      ),
-      expect: () => [
-        const AuthLoading(),
-        const RegistrationSuccess(),
-      ],
+      act:
+          (bloc) => bloc.add(
+            RegisterRequested(
+              name: tName,
+              email: tEmail,
+              password: tPassword,
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
+            ),
+          ),
+      expect: () => [const AuthLoading(), const RegistrationSuccess()],
     );
 
     blocTest<AuthBloc, AuthState>(
@@ -173,10 +173,12 @@ void main() {
       setUp: () {
         when(
           () => mockRegister(
-            const RegisterParams(
+            RegisterParams(
               name: tName,
               email: tEmail,
               password: tPassword,
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
             ),
           ),
         ).thenAnswer(
@@ -184,17 +186,21 @@ void main() {
         );
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(
-        const RegisterRequested(
-          name: tName,
-          email: tEmail,
-          password: tPassword,
-        ),
-      ),
-      expect: () => [
-        const AuthLoading(),
-        const AuthFailure('Email already exists'),
-      ],
+      act:
+          (bloc) => bloc.add(
+            RegisterRequested(
+              name: tName,
+              email: tEmail,
+              password: tPassword,
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
+            ),
+          ),
+      expect:
+          () => [
+            const AuthLoading(),
+            const AuthFailure('Email already exists'),
+          ],
     );
   });
 
@@ -202,15 +208,13 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'emits [AuthLoading, Unauthenticated] when logout succeeds',
       setUp: () {
-        when(() => mockLogout(const NoParams()))
-            .thenAnswer((_) async => const Right(null));
+        when(
+          () => mockLogout(const NoParams()),
+        ).thenAnswer((_) async => const Right(null));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const LogoutRequested()),
-      expect: () => [
-        const AuthLoading(),
-        const Unauthenticated(),
-      ],
+      expect: () => [const AuthLoading(), const Unauthenticated()],
     );
   });
 }

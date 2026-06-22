@@ -20,9 +20,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, ProfileEntity>> updateProfile({
     required String name,
     required String email,
+    required int age,
+    required DateTime dateOfBirth,
   }) async {
     return _handleProfileRequest(
-      () => remoteDataSource.updateProfile(name: name, email: email),
+      () => remoteDataSource.updateProfile(
+        name: name,
+        email: email,
+        age: age,
+        dateOfBirth: dateOfBirth,
+      ),
     );
   }
 

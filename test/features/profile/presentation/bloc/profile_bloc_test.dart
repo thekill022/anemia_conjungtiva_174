@@ -42,60 +42,67 @@ void main() {
     blocTest<ProfileBloc, ProfileState>(
       'emits [ProfileLoading, ProfileLoaded] when fetch succeeds',
       setUp: () {
-        when(() => mockGetProfile(const NoParams()))
-            .thenAnswer((_) async => const Right(tProfile));
+        when(
+          () => mockGetProfile(const NoParams()),
+        ).thenAnswer((_) async => const Right(tProfile));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const FetchProfileRequested()),
-      expect: () => [
-        ProfileLoading(),
-        const ProfileLoaded(profile: tProfile),
-      ],
+      expect: () => [ProfileLoading(), const ProfileLoaded(profile: tProfile)],
     );
 
     blocTest<ProfileBloc, ProfileState>(
       'emits [ProfileLoading, ProfileError] when fetch fails',
       setUp: () {
-        when(() => mockGetProfile(const NoParams())).thenAnswer(
-          (_) async => const Left(NetworkFailure('Network error')),
-        );
+        when(
+          () => mockGetProfile(const NoParams()),
+        ).thenAnswer((_) async => const Left(NetworkFailure('Network error')));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const FetchProfileRequested()),
-      expect: () => [
-        ProfileLoading(),
-        const ProfileError('Network error'),
-      ],
+      expect: () => [ProfileLoading(), const ProfileError('Network error')],
     );
   });
 
   group('UpdateProfileRequested', () {
     const tName = 'Updated Name';
     const tEmail = 'updated@example.com';
-    const tUpdatedProfile = ProfileEntity(
+    const tAge = 21;
+    final tDateOfBirth = DateTime(2005, 1, 1);
+    final tUpdatedProfile = ProfileEntity(
       id: '1',
       name: tName,
       email: tEmail,
+      age: tAge,
+      dateOfBirth: tDateOfBirth,
     );
 
     blocTest<ProfileBloc, ProfileState>(
       'emits [ProfileLoading, ProfileUpdated] when update succeeds',
       setUp: () {
-        when(() => mockUpdateProfile(const UpdateProfileParams(
+        when(
+          () => mockUpdateProfile(
+            UpdateProfileParams(
               name: tName,
               email: tEmail,
-            )))
-            .thenAnswer((_) async => const Right(tUpdatedProfile));
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
+            ),
+          ),
+        ).thenAnswer((_) async => Right(tUpdatedProfile));
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(const UpdateProfileRequested(
-        name: tName,
-        email: tEmail,
-      )),
-      expect: () => [
-        ProfileLoading(),
-        const ProfileUpdated(profile: tUpdatedProfile),
-      ],
+      act:
+          (bloc) => bloc.add(
+            UpdateProfileRequested(
+              name: tName,
+              email: tEmail,
+              age: tAge,
+              dateOfBirth: tDateOfBirth,
+            ),
+          ),
+      expect:
+          () => [ProfileLoading(), ProfileUpdated(profile: tUpdatedProfile)],
     );
   });
 }

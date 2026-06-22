@@ -7,6 +7,7 @@ import 'package:final_ucp/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:final_ucp/features/profile/presentation/bloc/profile_event.dart';
 import 'package:final_ucp/features/profile/presentation/bloc/profile_state.dart';
 import 'package:final_ucp/features/profile/presentation/pages/edit_profile_page.dart';
+import 'package:intl/intl.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -23,9 +24,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _onEditProfile() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const EditProfilePage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const EditProfilePage()));
   }
 
   void _onLogout() {
@@ -55,10 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 16),
               const Text(
                 'Keluar dari Aplikasi?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
@@ -131,9 +129,9 @@ class _ProfilePageState extends State<ProfilePage> {
         child: BlocConsumer<ProfileBloc, ProfileState>(
           listener: (context, state) {
             if (state is ProfileError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
             }
           },
           builder: (context, state) {
@@ -141,15 +139,21 @@ class _ProfilePageState extends State<ProfilePage> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            final profile = state is ProfileLoaded
-                ? state.profile
-                : state is ProfileUpdated
+            final profile =
+                state is ProfileLoaded
+                    ? state.profile
+                    : state is ProfileUpdated
                     ? state.profile
                     : null;
 
             if (profile == null) {
               return const Center(child: Text('Profil tidak ditemukan'));
             }
+
+            final dateOfBirth = profile.dateOfBirth;
+            final age =
+                profile.age ??
+                (dateOfBirth != null ? _calculateAge(dateOfBirth) : null);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -229,6 +233,25 @@ class _ProfilePageState extends State<ProfilePage> {
                           label: 'Email',
                           value: profile.email,
                         ),
+                        const Divider(height: 1, indent: 56, endIndent: 16),
+                        _ProfileInfoTile(
+                          icon: Icons.cake_outlined,
+                          iconColor: colorScheme.primary,
+                          label: 'Usia',
+                          value: age != null ? '$age tahun' : '-',
+                        ),
+                        const Divider(height: 1, indent: 56, endIndent: 16),
+                        _ProfileInfoTile(
+                          icon: Icons.calendar_today_outlined,
+                          iconColor: colorScheme.primary,
+                          label: 'Tanggal Lahir',
+                          value:
+                              dateOfBirth != null
+                                  ? DateFormat(
+                                    'dd MMM yyyy',
+                                  ).format(dateOfBirth)
+                                  : '-',
+                        ),
                       ],
                     ),
                   ),
@@ -274,6 +297,20 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
   }
+
+  int _calculateAge(DateTime dateOfBirth) {
+    final today = DateTime.now();
+    var age = today.year - dateOfBirth.year;
+    final birthdayThisYear = DateTime(
+      today.year,
+      dateOfBirth.month,
+      dateOfBirth.day,
+    );
+    if (today.isBefore(birthdayThisYear)) {
+      age--;
+    }
+    return age;
+  }
 }
 
 class _ProfileInfoTile extends StatelessWidget {
@@ -310,10 +347,7 @@ class _ProfileInfoTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 2),
                 Text(

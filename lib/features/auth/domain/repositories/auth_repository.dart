@@ -12,6 +12,8 @@ abstract class AuthRepository {
     required String name,
     required String email,
     required String password,
+    required int age,
+    required DateTime dateOfBirth,
   });
 
   Future<Either<Failure, UserEntity?>> getCurrentUser();

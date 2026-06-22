@@ -15,10 +15,7 @@ final class LoginRequested extends AuthEvent {
   final String email;
   final String password;
 
-  const LoginRequested({
-    required this.email,
-    required this.password,
-  });
+  const LoginRequested({required this.email, required this.password});
 
   @override
   List<Object?> get props => [email, password];
@@ -28,15 +25,19 @@ final class RegisterRequested extends AuthEvent {
   final String name;
   final String email;
   final String password;
+  final int age;
+  final DateTime dateOfBirth;
 
   const RegisterRequested({
     required this.name,
     required this.email,
     required this.password,
+    required this.age,
+    required this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [name, email, password];
+  List<Object?> get props => [name, email, password, age, dateOfBirth];
 }
 
 final class LogoutRequested extends AuthEvent {

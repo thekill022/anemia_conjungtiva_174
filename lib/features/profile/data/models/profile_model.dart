@@ -5,6 +5,7 @@ class ProfileModel {
   final String name;
   final String email;
   final String? gender;
+  final int? age;
   final DateTime? dateOfBirth;
 
   const ProfileModel({
@@ -12,6 +13,7 @@ class ProfileModel {
     required this.name,
     required this.email,
     this.gender,
+    this.age,
     this.dateOfBirth,
   });
 
@@ -21,9 +23,8 @@ class ProfileModel {
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       gender: json['gender']?.toString(),
-      dateOfBirth: json['date_of_birth'] != null
-          ? DateTime.parse(json['date_of_birth'].toString())
-          : null,
+      age: _parseAge(json['age']),
+      dateOfBirth: _parseDate(json['date_of_birth'] ?? json['dateOfBirth']),
     );
   }
 
@@ -33,6 +34,7 @@ class ProfileModel {
       'name': name,
       'email': email,
       if (gender != null) 'gender': gender,
+      if (age != null) 'age': age,
       if (dateOfBirth != null) 'date_of_birth': dateOfBirth!.toIso8601String(),
     };
   }
@@ -43,8 +45,20 @@ class ProfileModel {
       name: name,
       email: email,
       gender: gender != null ? _parseGender(gender!) : null,
+      age: age,
       dateOfBirth: dateOfBirth,
     );
+  }
+
+  static int? _parseAge(Object? value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    return int.tryParse(value.toString());
+  }
+
+  static DateTime? _parseDate(Object? value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString());
   }
 
   static Gender _parseGender(String value) {

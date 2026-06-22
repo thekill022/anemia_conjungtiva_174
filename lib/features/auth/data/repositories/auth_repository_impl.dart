@@ -40,12 +40,16 @@ class AuthRepositoryImpl implements AuthRepository {
     required String name,
     required String email,
     required String password,
+    required int age,
+    required DateTime dateOfBirth,
   }) async {
     return _authenticate(
       () => remoteDataSource.register(
         name: name,
         email: email,
         password: password,
+        age: age,
+        dateOfBirth: dateOfBirth,
       ),
     );
   }

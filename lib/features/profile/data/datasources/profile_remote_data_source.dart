@@ -7,6 +7,8 @@ abstract class ProfileRemoteDataSource {
   Future<ProfileModel> updateProfile({
     required String name,
     required String email,
+    required int age,
+    required DateTime dateOfBirth,
   });
 }
 
@@ -25,14 +27,25 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<ProfileModel> updateProfile({
     required String name,
     required String email,
+    required int age,
+    required DateTime dateOfBirth,
   }) async {
     final response = await apiClient.put<Map<String, dynamic>>(
       '/auth/profile',
       body: {
         'name': name,
         'email': email,
+        'age': age,
+        'date_of_birth': _formatDateOnly(dateOfBirth),
       },
     );
     return ProfileModel.fromJson(response);
+  }
+
+  String _formatDateOnly(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
   }
 }
