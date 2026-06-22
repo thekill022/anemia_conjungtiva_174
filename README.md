@@ -97,8 +97,6 @@ BLoC.
 - Memperbaiki masalah state saat kembali dari halaman detail riwayat agar data
   daftar tidak kosong.
 - Merapikan tampilan card detail riwayat sesuai level risiko.
-- Menambahkan dan memperbarui test untuk repository serta BLoC yang terdampak.
-- Menjalankan validasi `flutter analyze` dan `flutter test`.
 
 ## Cara Menjalankan
 
@@ -112,18 +110,6 @@ Jalankan aplikasi:
 
 ```bash
 flutter run
-```
-
-Jalankan analyzer:
-
-```bash
-flutter analyze
-```
-
-Jalankan test:
-
-```bash
-flutter test
 ```
 
 ## Catatan
