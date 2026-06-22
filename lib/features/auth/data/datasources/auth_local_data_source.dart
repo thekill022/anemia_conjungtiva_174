@@ -1,4 +1,4 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class AuthLocalDataSource {
   Future<String?> getToken();
@@ -7,23 +7,23 @@ abstract class AuthLocalDataSource {
 }
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
-  final FlutterSecureStorage secureStorage;
+  final SharedPreferences sharedPreferences;
   static const _tokenKey = 'auth_token';
 
-  const AuthLocalDataSourceImpl(this.secureStorage);
+  const AuthLocalDataSourceImpl(this.sharedPreferences);
 
   @override
   Future<String?> getToken() async {
-    return secureStorage.read(key: _tokenKey);
+    return sharedPreferences.getString(_tokenKey);
   }
 
   @override
   Future<void> setToken(String token) async {
-    await secureStorage.write(key: _tokenKey, value: token);
+    await sharedPreferences.setString(_tokenKey, token);
   }
 
   @override
   Future<void> clearToken() async {
-    await secureStorage.delete(key: _tokenKey);
+    await sharedPreferences.remove(_tokenKey);
   }
 }

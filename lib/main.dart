@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:final_ucp/core/network/api_client.dart';
 import 'package:final_ucp/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:final_ucp/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -45,36 +45,37 @@ import 'package:final_ucp/features/screening_history/domain/usecases/get_screeni
 import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history_detail.dart';
 import 'package:final_ucp/features/screening_history/presentation/bloc/screening_history_bloc.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final sharedPreferences = await SharedPreferences.getInstance();
+
+  runApp(MyApp(sharedPreferences: sharedPreferences));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final SharedPreferences sharedPreferences;
+
+  const MyApp({required this.sharedPreferences, super.key});
 
   @override
   Widget build(BuildContext context) {
-    const secureStorage = FlutterSecureStorage();
-
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider(
-          create: (_) => ApiClient(http.Client()),
-        ),
+        RepositoryProvider(create: (_) => ApiClient(http.Client())),
         RepositoryProvider<AuthLocalDataSource>(
-          create: (_) => const AuthLocalDataSourceImpl(secureStorage),
+          create: (_) => AuthLocalDataSourceImpl(sharedPreferences),
         ),
         RepositoryProvider<AuthRemoteDataSource>(
-          create: (context) => AuthRemoteDataSourceImpl(
-            context.read<ApiClient>(),
-          ),
+          create:
+              (context) => AuthRemoteDataSourceImpl(context.read<ApiClient>()),
         ),
         RepositoryProvider<AuthRepository>(
-          create: (context) => AuthRepositoryImpl(
-            remoteDataSource: context.read<AuthRemoteDataSource>(),
-            localDataSource: context.read<AuthLocalDataSource>(),
-            apiClient: context.read<ApiClient>(),
-          ),
+          create:
+              (context) => AuthRepositoryImpl(
+                remoteDataSource: context.read<AuthRemoteDataSource>(),
+                localDataSource: context.read<AuthLocalDataSource>(),
+                apiClient: context.read<ApiClient>(),
+              ),
         ),
         RepositoryProvider(
           create: (context) => Login(context.read<AuthRepository>()),
@@ -89,19 +90,21 @@ class MyApp extends StatelessWidget {
           create: (context) => GetCurrentUser(context.read<AuthRepository>()),
         ),
         RepositoryProvider<HealthFacilityRemoteDataSource>(
-          create: (context) => HealthFacilityRemoteDataSourceImpl(
-            context.read<ApiClient>(),
-          ),
+          create:
+              (context) =>
+                  HealthFacilityRemoteDataSourceImpl(context.read<ApiClient>()),
         ),
         RepositoryProvider<HealthFacilityRepository>(
-          create: (context) => HealthFacilityRepositoryImpl(
-            context.read<HealthFacilityRemoteDataSource>(),
-          ),
+          create:
+              (context) => HealthFacilityRepositoryImpl(
+                context.read<HealthFacilityRemoteDataSource>(),
+              ),
         ),
         RepositoryProvider(
-          create: (context) => GetNearbyHealthFacilities(
-            context.read<HealthFacilityRepository>(),
-          ),
+          create:
+              (context) => GetNearbyHealthFacilities(
+                context.read<HealthFacilityRepository>(),
+              ),
         ),
         RepositoryProvider<MobilenetInferenceService>(
           create: (_) => MobilenetInferenceServiceImpl(),
@@ -113,65 +116,72 @@ class MyApp extends StatelessWidget {
           create: (_) => ScreeningConfigAssetDataSource(),
         ),
         RepositoryProvider<ScreeningRemoteDataSource>(
-          create: (context) => ScreeningRemoteDataSourceImpl(
-            context.read<ApiClient>(),
-          ),
+          create:
+              (context) =>
+                  ScreeningRemoteDataSourceImpl(context.read<ApiClient>()),
         ),
         RepositoryProvider<ScreeningRepository>(
-          create: (context) => ScreeningRepositoryImpl(
-            mobilenetService: context.read<MobilenetInferenceService>(),
-            xgboostService: context.read<XgboostInferenceService>(),
-            remoteDataSource: context.read<ScreeningRemoteDataSource>(),
-            configDataSource: context.read<ScreeningConfigDataSource>(),
-          ),
+          create:
+              (context) => ScreeningRepositoryImpl(
+                mobilenetService: context.read<MobilenetInferenceService>(),
+                xgboostService: context.read<XgboostInferenceService>(),
+                remoteDataSource: context.read<ScreeningRemoteDataSource>(),
+                configDataSource: context.read<ScreeningConfigDataSource>(),
+              ),
         ),
         RepositoryProvider(
-          create: (context) => ClassifyImage(context.read<ScreeningRepository>()),
+          create:
+              (context) => ClassifyImage(context.read<ScreeningRepository>()),
         ),
         RepositoryProvider(
-          create: (context) => PredictFromQuestionnaire(
-            context.read<ScreeningRepository>(),
-          ),
+          create:
+              (context) =>
+                  PredictFromQuestionnaire(context.read<ScreeningRepository>()),
         ),
         RepositoryProvider(
-          create: (context) => CombineScreeningScores(
-            context.read<ScreeningRepository>(),
-          ),
+          create:
+              (context) =>
+                  CombineScreeningScores(context.read<ScreeningRepository>()),
         ),
         RepositoryProvider(
-          create: (context) => SubmitScreeningResult(
-            context.read<ScreeningRepository>(),
-          ),
+          create:
+              (context) =>
+                  SubmitScreeningResult(context.read<ScreeningRepository>()),
         ),
         RepositoryProvider<ScreeningHistoryRemoteDataSource>(
-          create: (context) => ScreeningHistoryRemoteDataSourceImpl(
-            context.read<ApiClient>(),
-          ),
+          create:
+              (context) => ScreeningHistoryRemoteDataSourceImpl(
+                context.read<ApiClient>(),
+              ),
         ),
         RepositoryProvider<ScreeningHistoryRepository>(
-          create: (context) => ScreeningHistoryRepositoryImpl(
-            context.read<ScreeningHistoryRemoteDataSource>(),
-          ),
+          create:
+              (context) => ScreeningHistoryRepositoryImpl(
+                context.read<ScreeningHistoryRemoteDataSource>(),
+              ),
         ),
         RepositoryProvider(
-          create: (context) => GetScreeningHistory(
-            context.read<ScreeningHistoryRepository>(),
-          ),
+          create:
+              (context) => GetScreeningHistory(
+                context.read<ScreeningHistoryRepository>(),
+              ),
         ),
         RepositoryProvider(
-          create: (context) => GetScreeningHistoryDetail(
-            context.read<ScreeningHistoryRepository>(),
-          ),
+          create:
+              (context) => GetScreeningHistoryDetail(
+                context.read<ScreeningHistoryRepository>(),
+              ),
         ),
         RepositoryProvider<ProfileRemoteDataSource>(
-          create: (context) => ProfileRemoteDataSourceImpl(
-            context.read<ApiClient>(),
-          ),
+          create:
+              (context) =>
+                  ProfileRemoteDataSourceImpl(context.read<ApiClient>()),
         ),
         RepositoryProvider<ProfileRepository>(
-          create: (context) => ProfileRepositoryImpl(
-            context.read<ProfileRemoteDataSource>(),
-          ),
+          create:
+              (context) => ProfileRepositoryImpl(
+                context.read<ProfileRemoteDataSource>(),
+              ),
         ),
         RepositoryProvider(
           create: (context) => GetProfile(context.read<ProfileRepository>()),
@@ -183,37 +193,46 @@ class MyApp extends StatelessWidget {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) => AuthBloc(
-              login: context.read<Login>(),
-              register: context.read<Register>(),
-              logout: context.read<Logout>(),
-              getCurrentUser: context.read<GetCurrentUser>(),
-            )..add(const AppStarted()),
+            create:
+                (context) => AuthBloc(
+                  login: context.read<Login>(),
+                  register: context.read<Register>(),
+                  logout: context.read<Logout>(),
+                  getCurrentUser: context.read<GetCurrentUser>(),
+                )..add(const AppStarted()),
           ),
           BlocProvider(
-            create: (context) => HealthFacilityBloc(
-              getNearbyHealthFacilities: context.read<GetNearbyHealthFacilities>(),
-            ),
+            create:
+                (context) => HealthFacilityBloc(
+                  getNearbyHealthFacilities:
+                      context.read<GetNearbyHealthFacilities>(),
+                ),
           ),
           BlocProvider(
-            create: (context) => ScreeningBloc(
-              classifyImage: context.read<ClassifyImage>(),
-              predictFromQuestionnaire: context.read<PredictFromQuestionnaire>(),
-              combineScreeningScores: context.read<CombineScreeningScores>(),
-              submitScreeningResult: context.read<SubmitScreeningResult>(),
-            ),
+            create:
+                (context) => ScreeningBloc(
+                  classifyImage: context.read<ClassifyImage>(),
+                  predictFromQuestionnaire:
+                      context.read<PredictFromQuestionnaire>(),
+                  combineScreeningScores:
+                      context.read<CombineScreeningScores>(),
+                  submitScreeningResult: context.read<SubmitScreeningResult>(),
+                ),
           ),
           BlocProvider(
-            create: (context) => ScreeningHistoryBloc(
-              getScreeningHistory: context.read<GetScreeningHistory>(),
-              getScreeningHistoryDetail: context.read<GetScreeningHistoryDetail>(),
-            ),
+            create:
+                (context) => ScreeningHistoryBloc(
+                  getScreeningHistory: context.read<GetScreeningHistory>(),
+                  getScreeningHistoryDetail:
+                      context.read<GetScreeningHistoryDetail>(),
+                ),
           ),
           BlocProvider(
-            create: (context) => ProfileBloc(
-              getProfile: context.read<GetProfile>(),
-              updateProfile: context.read<UpdateProfile>(),
-            ),
+            create:
+                (context) => ProfileBloc(
+                  getProfile: context.read<GetProfile>(),
+                  updateProfile: context.read<UpdateProfile>(),
+                ),
           ),
         ],
         child: MaterialApp(
@@ -239,13 +258,12 @@ class AuthGate extends StatelessWidget {
       builder: (context, state) {
         return switch (state) {
           AuthInitial() || AuthLoading() => const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
+            body: Center(child: CircularProgressIndicator()),
+          ),
           Authenticated() => const HomePage(),
-          Unauthenticated() || AuthFailure() || RegistrationSuccess() =>
-            const LoginPage(),
+          Unauthenticated() ||
+          AuthFailure() ||
+          RegistrationSuccess() => const LoginPage(),
         };
       },
     );
