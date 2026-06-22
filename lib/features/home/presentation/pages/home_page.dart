@@ -148,7 +148,7 @@ class _HomeHeader extends StatelessWidget {
                     radius: 24,
                     backgroundColor: Colors.white,
                     child: Icon(
-                      Icons.favorite_rounded,
+                      Icons.bloodtype_rounded,
                       color: Color(0xFFB42318),
                     ),
                   ),

@@ -60,7 +60,7 @@ class _RegisterPageState extends State<RegisterPage> {
       child: AuthPageShell(
         title: 'Daftar Akun',
         subtitle: 'Buat akun untuk menyimpan riwayat dan hasil skrining.',
-        icon: Icons.person_add_alt_1_rounded,
+        icon: Icons.bloodtype_rounded,
         leading: IconButton.filledTonal(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),

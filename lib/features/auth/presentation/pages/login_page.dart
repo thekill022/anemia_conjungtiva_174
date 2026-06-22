@@ -58,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
       child: AuthPageShell(
         title: 'Selamat Datang',
         subtitle: 'Masuk untuk melanjutkan skrining risiko anemia.',
-        icon: Icons.favorite_rounded,
+        icon: Icons.bloodtype_rounded,
         children: [
           Text(
             'Login Akun',
