@@ -18,9 +18,9 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   void initState() {
     super.initState();
-    context
-        .read<ScreeningHistoryBloc>()
-        .add(const FetchScreeningHistoryRequested());
+    context.read<ScreeningHistoryBloc>().add(
+      const FetchScreeningHistoryRequested(),
+    );
   }
 
   Color _riskColor(RiskLevel level) {
@@ -48,36 +48,51 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Riwayat Skrining'),
-      ),
+      appBar: AppBar(title: const Text('Riwayat Skrining')),
       body: BlocBuilder<ScreeningHistoryBloc, ScreeningHistoryState>(
         builder: (context, state) {
           return switch (state) {
             ScreeningHistoryInitial() || ScreeningHistoryLoading() =>
               const Center(child: CircularProgressIndicator()),
             ScreeningHistoryError(message: final message) => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(message),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        context
-                            .read<ScreeningHistoryBloc>()
-                            .add(const FetchScreeningHistoryRequested());
-                      },
-                      child: const Text('Coba Lagi'),
-                    ),
-                  ],
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(message),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<ScreeningHistoryBloc>().add(
+                        const FetchScreeningHistoryRequested(),
+                      );
+                    },
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
               ),
-            ScreeningHistoryLoaded(history: final history) => history.isEmpty
-                ? const Center(
-                    child: Text('Belum ada riwayat skrining'),
+            ),
+            ScreeningHistoryLoaded(history: final history) =>
+              history.isEmpty
+                  ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.history_toggle_off,
+                          size: 56,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Data belum ada',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        SizedBox(height: 4),
+                        Text('Riwayat skrining akan tampil di sini.'),
+                      ],
+                    ),
                   )
-                : ListView.builder(
+                  : ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount: history.length,
                     itemBuilder: (context, index) {
@@ -95,8 +110,9 @@ class _HistoryPageState extends State<HistoryPage> {
                           ),
                           title: Text(_riskLabel(item.riskLevel)),
                           subtitle: Text(
-                            DateFormat('dd MMM yyyy, HH:mm')
-                                .format(item.createdAt),
+                            DateFormat(
+                              'dd MMM yyyy, HH:mm',
+                            ).format(item.createdAt),
                           ),
                           trailing: Text(
                             '${(item.finalScore * 100).toStringAsFixed(1)}%',
@@ -105,9 +121,9 @@ class _HistoryPageState extends State<HistoryPage> {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => HistoryDetailPage(
-                                  screeningId: item.id,
-                                ),
+                                builder:
+                                    (_) =>
+                                        HistoryDetailPage(screeningId: item.id),
                               ),
                             );
                           },
