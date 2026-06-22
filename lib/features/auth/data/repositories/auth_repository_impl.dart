@@ -9,6 +9,12 @@ import 'package:final_ucp/features/auth/domain/entities/user_entity.dart';
 import 'package:final_ucp/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
+  static const _restoredSessionUser = UserEntity(
+    id: '',
+    name: 'Pengguna',
+    email: '',
+  );
+
   final AuthRemoteDataSource remoteDataSource;
   final AuthLocalDataSource localDataSource;
   final ApiClient apiClient;
@@ -24,10 +30,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    return _authenticate(() => remoteDataSource.login(
-          email: email,
-          password: password,
-        ));
+    return _authenticate(
+      () => remoteDataSource.login(email: email, password: password),
+    );
   }
 
   @override
@@ -36,11 +41,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    return _authenticate(() => remoteDataSource.register(
-          name: name,
-          email: email,
-          password: password,
-        ));
+    return _authenticate(
+      () => remoteDataSource.register(
+        name: name,
+        email: email,
+        password: password,
+      ),
+    );
   }
 
   Future<Either<Failure, UserEntity>> _authenticate(
@@ -73,8 +80,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       apiClient.setAuthToken(token);
-      final userModel = await remoteDataSource.getCurrentUser();
-      return Right(userModel.toEntity());
+      return const Right(_restoredSessionUser);
     } on ServerException catch (e) {
       if (e.statusCode == 401) {
         await localDataSource.clearToken();
