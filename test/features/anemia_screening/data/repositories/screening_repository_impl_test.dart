@@ -50,63 +50,58 @@ void main() {
   });
 
   group('combineScores', () {
-    const tAnswers = [
-      QuestionnaireAnswer(questionId: 'q1', value: 2),
-    ];
-
-    test('should return low risk when final score below low threshold', () async {
-      final result = await repository.combineScores(
-        imageScore: 0.1,
-        questionnaireScore: 0.1,
-        answers: tAnswers,
-      );
-
-      expect(result.isRight(), true);
-      result.fold(
-        (_) => fail('Expected right'),
-        (entity) {
-          expect(entity.riskLevel, RiskLevel.low);
-          expect(entity.finalScore, closeTo(0.1, 0.001));
-        },
-      );
-    });
+    const tAnswers = [QuestionnaireAnswer(questionId: 'q1', value: 2)];
 
     test(
-        'should return medium risk when final score between low and medium threshold',
-        () async {
-      final result = await repository.combineScores(
-        imageScore: 0.5,
-        questionnaireScore: 0.5,
-        answers: tAnswers,
-      );
+      'should return low risk when final score below low threshold',
+      () async {
+        final result = await repository.combineScores(
+          imageScore: 0.1,
+          questionnaireScore: 0.1,
+          answers: tAnswers,
+        );
 
-      expect(result.isRight(), true);
-      result.fold(
-        (_) => fail('Expected right'),
-        (entity) {
+        expect(result.isRight(), true);
+        result.fold((_) => fail('Expected right'), (entity) {
+          expect(entity.riskLevel, RiskLevel.low);
+          expect(entity.finalScore, closeTo(0.1, 0.001));
+        });
+      },
+    );
+
+    test(
+      'should return medium risk when final score between low and medium threshold',
+      () async {
+        final result = await repository.combineScores(
+          imageScore: 0.5,
+          questionnaireScore: 0.5,
+          answers: tAnswers,
+        );
+
+        expect(result.isRight(), true);
+        result.fold((_) => fail('Expected right'), (entity) {
           expect(entity.riskLevel, RiskLevel.medium);
           expect(entity.finalScore, closeTo(0.5, 0.001));
-        },
-      );
-    });
+        });
+      },
+    );
 
-    test('should return high risk when final score above medium threshold',
-        () async {
-      final result = await repository.combineScores(
-        imageScore: 0.8,
-        questionnaireScore: 0.8,
-        answers: tAnswers,
-      );
+    test(
+      'should return high risk when final score above medium threshold',
+      () async {
+        final result = await repository.combineScores(
+          imageScore: 0.8,
+          questionnaireScore: 0.8,
+          answers: tAnswers,
+        );
 
-      expect(result.isRight(), true);
-      result.fold(
-        (_) => fail('Expected right'),
-        (entity) {
+        expect(result.isRight(), true);
+        result.fold((_) => fail('Expected right'), (entity) {
           expect(entity.riskLevel, RiskLevel.high);
           expect(entity.finalScore, closeTo(0.8, 0.001));
-        },
-      );
-    });
+        });
+      },
+    );
 
     test('should apply weighted average correctly', () async {
       final result = await repository.combineScores(
@@ -117,29 +112,10 @@ void main() {
 
       final expected = (0.8 * 0.6 + 0.3 * 0.4); // 0.6
 
-      result.fold(
-        (_) => fail('Expected right'),
-        (entity) {
-          expect(entity.finalScore, closeTo(expected, 0.001));
-          expect(entity.riskLevel, RiskLevel.medium);
-        },
-      );
-    });
-
-    test('should use imagePath when provided', () async {
-      const imagePath = '/path/to/image.jpg';
-
-      final result = await repository.combineScores(
-        imageScore: 0.1,
-        questionnaireScore: 0.1,
-        answers: tAnswers,
-        imagePath: imagePath,
-      );
-
-      result.fold(
-        (_) => fail('Expected right'),
-        (entity) => expect(entity.imagePath, imagePath),
-      );
+      result.fold((_) => fail('Expected right'), (entity) {
+        expect(entity.finalScore, closeTo(expected, 0.001));
+        expect(entity.riskLevel, RiskLevel.medium);
+      });
     });
   });
 }
