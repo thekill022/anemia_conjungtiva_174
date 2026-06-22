@@ -20,9 +20,7 @@ class ApiClient {
   }
 
   Map<String, String> get _headers {
-    final headers = {
-      'Content-Type': 'application/json',
-    };
+    final headers = {'Content-Type': 'application/json'};
     if (_authToken != null) {
       headers['Authorization'] = 'Bearer $_authToken';
     }
@@ -161,10 +159,7 @@ class ApiClient {
         return response.body as T;
       }
     } else if (statusCode >= 400 && statusCode < 500) {
-      throw ServerException(
-        _extractErrorMessage(response.body),
-        statusCode,
-      );
+      throw ServerException(_extractErrorMessage(response.body), statusCode);
     } else {
       throw ServerException('Server error', statusCode);
     }
@@ -174,7 +169,17 @@ class ApiClient {
     try {
       final json = jsonDecode(body);
       if (json is Map<String, dynamic>) {
-        return json['message']?.toString() ?? 'Request failed';
+        final message = json['message'];
+        if (message is List) {
+          return message.map((item) => item.toString()).join('\n');
+        }
+
+        final text = message?.toString() ?? 'Request failed';
+        if (text.toLowerCase() == 'invalid credentials') {
+          return 'Email atau password salah';
+        }
+
+        return text;
       }
       return 'Request failed';
     } catch (e) {

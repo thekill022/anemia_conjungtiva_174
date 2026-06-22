@@ -45,96 +45,85 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is AuthFailure) {
-          ScaffoldMessenger.of(
+    return AuthPageShell(
+      title: 'Selamat Datang',
+      subtitle: 'Masuk untuk melanjutkan skrining risiko anemia.',
+      icon: Icons.bloodtype_rounded,
+      children: [
+        Text(
+          'Login Akun',
+          style: Theme.of(
             context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        } else if (state is Authenticated) {
-          Navigator.of(context).popUntil((route) => route.isFirst);
-        }
-      },
-      child: AuthPageShell(
-        title: 'Selamat Datang',
-        subtitle: 'Masuk untuk melanjutkan skrining risiko anemia.',
-        icon: Icons.bloodtype_rounded,
-        children: [
-          Text(
-            'Login Akun',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Gunakan email dan password yang sudah terdaftar.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: const Color(0xFF667085),
+            height: 1.35,
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Gunakan email dan password yang sudah terdaftar.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF667085),
-              height: 1.35,
-            ),
+        ),
+        const SizedBox(height: 20),
+        Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthTextField(
+                controller: _emailController,
+                label: 'Email',
+                icon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Email wajib diisi';
+                  }
+                  if (!value.contains('@')) {
+                    return 'Format email tidak valid';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              AuthPasswordField(
+                controller: _passwordController,
+                label: 'Password',
+                obscureText: _obscurePassword,
+                onToggleVisibility: () {
+                  setState(() {
+                    _obscurePassword = !_obscurePassword;
+                  });
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Password wajib diisi';
+                  }
+                  if (value.length < 6) {
+                    return 'Password minimal 6 karakter';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 22),
+              BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  return AuthPrimaryButton(
+                    label: 'Login',
+                    isLoading: state is AuthLoading,
+                    onPressed: _onLoginPressed,
+                  );
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-          Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AuthTextField(
-                  controller: _emailController,
-                  label: 'Email',
-                  icon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Email wajib diisi';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Format email tidak valid';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                AuthPasswordField(
-                  controller: _passwordController,
-                  label: 'Password',
-                  obscureText: _obscurePassword,
-                  onToggleVisibility: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Password wajib diisi';
-                    }
-                    if (value.length < 6) {
-                      return 'Password minimal 6 karakter';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 22),
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) {
-                    return AuthPrimaryButton(
-                      label: 'Login',
-                      isLoading: state is AuthLoading,
-                      onPressed: _onLoginPressed,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          TextButton(
-            onPressed: _onNavigateToRegister,
-            child: const Text('Belum punya akun? Daftar sekarang'),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 14),
+        TextButton(
+          onPressed: _onNavigateToRegister,
+          child: const Text('Belum punya akun? Daftar sekarang'),
+        ),
+      ],
     );
   }
 }
