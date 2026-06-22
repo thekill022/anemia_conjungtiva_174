@@ -10,4 +10,6 @@ abstract class ScreeningHistoryRepository {
   });
 
   Future<Either<Failure, ScreeningResultEntity>> getHistoryDetail(String id);
+
+  Future<Either<Failure, void>> deleteHistory(String id);
 }

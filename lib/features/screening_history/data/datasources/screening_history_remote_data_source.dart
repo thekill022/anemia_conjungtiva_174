@@ -9,6 +9,8 @@ abstract class ScreeningHistoryRemoteDataSource {
   });
 
   Future<ScreeningHistoryDetailModel> getHistoryDetail(String id);
+
+  Future<void> deleteHistory(String id);
 }
 
 class ScreeningHistoryRemoteDataSourceImpl
@@ -41,5 +43,10 @@ class ScreeningHistoryRemoteDataSourceImpl
     final response = await apiClient.get<Map<String, dynamic>>('/screenings/$id');
 
     return ScreeningHistoryDetailModel.fromJson(response);
+  }
+
+  @override
+  Future<void> deleteHistory(String id) async {
+    await apiClient.delete<dynamic>('/screenings/$id');
   }
 }

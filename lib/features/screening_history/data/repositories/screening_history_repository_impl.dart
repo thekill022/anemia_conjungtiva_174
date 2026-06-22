@@ -47,4 +47,20 @@ class ScreeningHistoryRepositoryImpl implements ScreeningHistoryRepository {
       return Left(NetworkFailure('Gagal memuat detail: ${e.toString()}'));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> deleteHistory(String id) async {
+    try {
+      await remoteDataSource.deleteHistory(id);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message, e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on ApiTimeoutException catch (e) {
+      return Left(TimeoutFailure(e.message));
+    } catch (e) {
+      return Left(NetworkFailure('Gagal menghapus riwayat: ${e.toString()}'));
+    }
+  }
 }
