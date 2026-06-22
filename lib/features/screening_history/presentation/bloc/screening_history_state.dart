@@ -42,11 +42,24 @@ final class ScreeningHistoryLoaded extends ScreeningHistoryState {
 
 final class ScreeningHistoryDetailLoaded extends ScreeningHistoryState {
   final ScreeningResultEntity detail;
+  final ScreeningHistoryState? previousState;
 
-  const ScreeningHistoryDetailLoaded({required this.detail});
+  const ScreeningHistoryDetailLoaded({
+    required this.detail,
+    this.previousState,
+  });
 
   @override
-  List<Object?> get props => [detail];
+  List<Object?> get props => [detail, previousState];
+}
+
+final class ScreeningHistoryDeleteSuccess extends ScreeningHistoryState {
+  final String id;
+
+  const ScreeningHistoryDeleteSuccess({required this.id});
+
+  @override
+  List<Object?> get props => [id];
 }
 
 final class ScreeningHistoryError extends ScreeningHistoryState {

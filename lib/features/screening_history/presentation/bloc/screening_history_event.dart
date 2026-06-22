@@ -23,3 +23,12 @@ final class FetchScreeningHistoryDetailRequested extends ScreeningHistoryEvent {
   @override
   List<Object?> get props => [id];
 }
+
+final class DeleteScreeningHistoryRequested extends ScreeningHistoryEvent {
+  final String id;
+
+  const DeleteScreeningHistoryRequested({required this.id});
+
+  @override
+  List<Object?> get props => [id];
+}
