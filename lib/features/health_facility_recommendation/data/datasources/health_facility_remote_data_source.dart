@@ -36,12 +36,15 @@ class HealthFacilityRemoteDataSourceImpl
       '/health-facilities/nearby',
       queryParameters: queryParams,
       timeout: ApiConfig.facilitySearchTimeout,
-      retryable: true,
+      retryable: false,
     );
 
     if (response is List) {
       return response
-          .map((item) => HealthFacilityModel.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) =>
+                HealthFacilityModel.fromJson(item as Map<String, dynamic>),
+          )
           .toList();
     }
 

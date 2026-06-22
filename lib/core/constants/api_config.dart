@@ -5,7 +5,7 @@ class ApiConfig {
   );
   static const Duration defaultTimeout = Duration(seconds: 15);
   static const Duration uploadTimeout = Duration(seconds: 60);
-  static const Duration facilitySearchTimeout = Duration(seconds: 8);
+  static const Duration facilitySearchTimeout = Duration(seconds: 10);
 }
 
 class RetryConfig {

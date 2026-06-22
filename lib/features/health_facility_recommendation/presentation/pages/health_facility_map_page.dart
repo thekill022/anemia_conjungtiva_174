@@ -68,9 +68,18 @@ class _HealthFacilityMapPageState extends State<HealthFacilityMapPage> {
       throw Exception('Izin lokasi ditolak permanen');
     }
 
+    final lastKnownPosition = await Geolocator.getLastKnownPosition();
+    if (lastKnownPosition != null) {
+      return _FacilityLocation(
+        lat: lastKnownPosition.latitude,
+        lon: lastKnownPosition.longitude,
+      );
+    }
+
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
+        accuracy: LocationAccuracy.low,
+        timeLimit: Duration(seconds: 5),
       ),
     );
 
