@@ -47,16 +47,13 @@ class ScreeningResultModel {
 
   Map<String, dynamic> toJson() {
     return {
-      if (id != null) 'id': id,
-      if (userId != null) 'userId': userId,
       'final_score': finalScore,
       'risk_label': riskLabel,
-      if (recommendation != null) 'recommendation': recommendation,
-      if (screeningResult != null) 'screening_result': screeningResult,
+      'recommendation': recommendation,
+      'screening_result': screeningResult,
       'questionnaire_score': questionnaireScore,
       'eye_score': eyeScore,
       'answer_json': answerJson,
-      if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     };
   }
 

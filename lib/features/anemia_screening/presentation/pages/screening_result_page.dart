@@ -83,6 +83,8 @@ class _ScreeningResultPageState extends State<ScreeningResultPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Hasil skrining berhasil disimpan')),
             );
+            // Navigasi langsung ke home setelah simpan berhasil
+            Navigator.of(context).popUntil((route) => route.isFirst);
           }
         },
         builder: (context, state) {

@@ -81,6 +81,8 @@ class ScreeningRepositoryImpl implements ScreeningRepository {
         ScreeningResultEntity(
           finalScore: finalScore,
           riskLevel: riskLevel,
+          recommendation: _getRecommendation(riskLevel),
+          screeningResult: _getScreeningResult(riskLevel),
           questionnaireScore: questionnaireScore,
           eyeScore: imageScore,
           answers: answers,
@@ -105,6 +107,28 @@ class ScreeningRepositoryImpl implements ScreeningRepository {
       return RiskLevel.medium;
     } else {
       return RiskLevel.high;
+    }
+  }
+
+  String _getRecommendation(RiskLevel level) {
+    switch (level) {
+      case RiskLevel.low:
+        return 'Tetap jaga pola makan bergizi seimbang dengan konsumsi makanan kaya zat besi';
+      case RiskLevel.medium:
+        return 'Disarankan untuk memeriksakan diri ke fasilitas kesehatan terdekat';
+      case RiskLevel.high:
+        return 'Segera kunjungi fasilitas kesehatan untuk pemeriksaan hemoglobin lengkap';
+    }
+  }
+
+  String _getScreeningResult(RiskLevel level) {
+    switch (level) {
+      case RiskLevel.low:
+        return 'NORMAL';
+      case RiskLevel.medium:
+        return 'MODERATE';
+      case RiskLevel.high:
+        return 'HIGH_RISK';
     }
   }
 
