@@ -22,11 +22,11 @@ final class FetchNearbyFacilitiesRequested extends HealthFacilityEvent {
 
   @override
   List<Object> get props => [
-        lat ?? 0.0,
-        lon ?? 0.0,
-        radius,
-        categories ?? const [],
-      ];
+    lat ?? 0.0,
+    lon ?? 0.0,
+    radius,
+    categories ?? const [],
+  ];
 }
 
 final class FacilityMarkerTapped extends HealthFacilityEvent {
@@ -36,4 +36,13 @@ final class FacilityMarkerTapped extends HealthFacilityEvent {
 
   @override
   List<Object> get props => [facility];
+}
+
+final class HealthFacilitySearchFailed extends HealthFacilityEvent {
+  final String message;
+
+  const HealthFacilitySearchFailed(this.message);
+
+  @override
+  List<Object> get props => [message];
 }

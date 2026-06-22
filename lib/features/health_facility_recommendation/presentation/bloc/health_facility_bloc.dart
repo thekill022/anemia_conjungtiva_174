@@ -11,9 +11,10 @@ class HealthFacilityBloc
   final GetNearbyHealthFacilities getNearbyHealthFacilities;
 
   HealthFacilityBloc({required this.getNearbyHealthFacilities})
-      : super(HealthFacilityInitial()) {
+    : super(HealthFacilityInitial()) {
     on<FetchNearbyFacilitiesRequested>(_onFetchNearbyFacilities);
     on<FacilityMarkerTapped>(_onFacilityMarkerTapped);
+    on<HealthFacilitySearchFailed>(_onHealthFacilitySearchFailed);
   }
 
   Future<void> _onFetchNearbyFacilities(
@@ -49,9 +50,17 @@ class HealthFacilityBloc
   ) {
     if (state is HealthFacilityLoaded) {
       emit(
-        (state as HealthFacilityLoaded)
-            .copyWith(selectedFacility: event.facility),
+        (state as HealthFacilityLoaded).copyWith(
+          selectedFacility: event.facility,
+        ),
       );
     }
+  }
+
+  void _onHealthFacilitySearchFailed(
+    HealthFacilitySearchFailed event,
+    Emitter<HealthFacilityState> emit,
+  ) {
+    emit(HealthFacilityError(event.message));
   }
 }
