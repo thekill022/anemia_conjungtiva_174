@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:final_ucp/features/profile/domain/entities/profile_entity.dart';
 
 sealed class ProfileEvent extends Equatable {
   const ProfileEvent();
@@ -14,16 +15,16 @@ final class FetchProfileRequested extends ProfileEvent {
 final class UpdateProfileRequested extends ProfileEvent {
   final String name;
   final String email;
-  final int age;
+  final Gender gender;
   final DateTime dateOfBirth;
 
   const UpdateProfileRequested({
     required this.name,
     required this.email,
-    required this.age,
+    required this.gender,
     required this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [name, email, age, dateOfBirth];
+  List<Object?> get props => [name, email, gender, dateOfBirth];
 }

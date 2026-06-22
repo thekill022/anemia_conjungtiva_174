@@ -39,7 +39,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       UpdateProfileParams(
         name: event.name,
         email: event.email,
-        age: event.age,
+        gender: event.gender,
         dateOfBirth: event.dateOfBirth,
       ),
     );

@@ -8,18 +8,18 @@ import 'package:final_ucp/features/profile/domain/repositories/profile_repositor
 class UpdateProfileParams extends Equatable {
   final String name;
   final String email;
-  final int age;
+  final Gender gender;
   final DateTime dateOfBirth;
 
   const UpdateProfileParams({
     required this.name,
     required this.email,
-    required this.age,
+    required this.gender,
     required this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [name, email, age, dateOfBirth];
+  List<Object?> get props => [name, email, gender, dateOfBirth];
 }
 
 class UpdateProfile
@@ -35,7 +35,7 @@ class UpdateProfile
     return repository.updateProfile(
       name: params.name,
       email: params.email,
-      age: params.age,
+      gender: params.gender,
       dateOfBirth: params.dateOfBirth,
     );
   }

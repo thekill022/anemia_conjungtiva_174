@@ -68,7 +68,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         name: event.name,
         email: event.email,
         password: event.password,
-        age: event.age,
+        gender: event.gender,
         dateOfBirth: event.dateOfBirth,
       ),
     );

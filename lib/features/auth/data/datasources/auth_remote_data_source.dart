@@ -11,7 +11,7 @@ abstract class AuthRemoteDataSource {
     required String name,
     required String email,
     required String password,
-    required int age,
+    required String gender,
     required DateTime dateOfBirth,
   });
 
@@ -41,7 +41,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String name,
     required String email,
     required String password,
-    required int age,
+    required String gender,
     required DateTime dateOfBirth,
   }) async {
     final response = await apiClient.post<Map<String, dynamic>>(
@@ -50,7 +50,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'name': name,
         'email': email,
         'password': password,
-        'age': age,
+        'gender': gender,
         'date_of_birth': _formatDateOnly(dateOfBirth),
       },
     );

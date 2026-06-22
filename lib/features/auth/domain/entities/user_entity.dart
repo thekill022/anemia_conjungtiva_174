@@ -7,7 +7,6 @@ class UserEntity extends Equatable {
   final String name;
   final String email;
   final Gender? gender;
-  final int? age;
   final DateTime? dateOfBirth;
 
   const UserEntity({
@@ -15,10 +14,9 @@ class UserEntity extends Equatable {
     required this.name,
     required this.email,
     this.gender,
-    this.age,
     this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [id, name, email, gender, age, dateOfBirth];
+  List<Object?> get props => [id, name, email, gender, dateOfBirth];
 }

@@ -8,7 +8,7 @@ abstract class ProfileRepository {
   Future<Either<Failure, ProfileEntity>> updateProfile({
     required String name,
     required String email,
-    required int age,
+    required Gender gender,
     required DateTime dateOfBirth,
   });
 }

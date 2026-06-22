@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:final_ucp/features/auth/domain/entities/user_entity.dart';
 
 sealed class AuthEvent extends Equatable {
   const AuthEvent();
@@ -25,19 +26,19 @@ final class RegisterRequested extends AuthEvent {
   final String name;
   final String email;
   final String password;
-  final int age;
+  final Gender gender;
   final DateTime dateOfBirth;
 
   const RegisterRequested({
     required this.name,
     required this.email,
     required this.password,
-    required this.age,
+    required this.gender,
     required this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [name, email, password, age, dateOfBirth];
+  List<Object?> get props => [name, email, password, gender, dateOfBirth];
 }
 
 final class LogoutRequested extends AuthEvent {

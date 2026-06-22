@@ -9,19 +9,19 @@ class RegisterParams extends Equatable {
   final String name;
   final String email;
   final String password;
-  final int age;
+  final Gender gender;
   final DateTime dateOfBirth;
 
   const RegisterParams({
     required this.name,
     required this.email,
     required this.password,
-    required this.age,
+    required this.gender,
     required this.dateOfBirth,
   });
 
   @override
-  List<Object?> get props => [name, email, password, age, dateOfBirth];
+  List<Object?> get props => [name, email, password, gender, dateOfBirth];
 }
 
 class Register implements UseCase<Either<Failure, UserEntity>, RegisterParams> {
@@ -35,7 +35,7 @@ class Register implements UseCase<Either<Failure, UserEntity>, RegisterParams> {
       name: params.name,
       email: params.email,
       password: params.password,
-      age: params.age,
+      gender: params.gender,
       dateOfBirth: params.dateOfBirth,
     );
   }

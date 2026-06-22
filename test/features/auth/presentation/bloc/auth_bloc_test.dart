@@ -136,7 +136,7 @@ void main() {
     const tName = 'Test User';
     const tEmail = 'test@example.com';
     const tPassword = 'password123';
-    const tAge = 20;
+    const tGender = Gender.male;
     final tDateOfBirth = DateTime(2006, 1, 1);
 
     blocTest<AuthBloc, AuthState>(
@@ -148,7 +148,7 @@ void main() {
               name: tName,
               email: tEmail,
               password: tPassword,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),
@@ -161,7 +161,7 @@ void main() {
               name: tName,
               email: tEmail,
               password: tPassword,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),
@@ -177,7 +177,7 @@ void main() {
               name: tName,
               email: tEmail,
               password: tPassword,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),
@@ -192,7 +192,7 @@ void main() {
               name: tName,
               email: tEmail,
               password: tPassword,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),

@@ -17,8 +17,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _ageController = TextEditingController();
   final _dateOfBirthController = TextEditingController();
+  Gender? _selectedGender;
   DateTime? _selectedDateOfBirth;
 
   @override
@@ -36,7 +36,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _ageController.dispose();
     _dateOfBirthController.dispose();
     super.dispose();
   }
@@ -44,35 +43,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void _fillForm(ProfileEntity profile) {
     _nameController.text = profile.name;
     _emailController.text = profile.email;
+    _selectedGender = profile.gender;
     _selectedDateOfBirth = profile.dateOfBirth;
     if (profile.dateOfBirth != null) {
       _dateOfBirthController.text = DateFormat(
         'dd MMM yyyy',
       ).format(profile.dateOfBirth!);
     }
-
-    final age =
-        profile.age ??
-        (profile.dateOfBirth != null
-            ? _calculateAge(profile.dateOfBirth!)
-            : null);
-    if (age != null) {
-      _ageController.text = age.toString();
-    }
-  }
-
-  int _calculateAge(DateTime dateOfBirth) {
-    final today = DateTime.now();
-    var age = today.year - dateOfBirth.year;
-    final birthdayThisYear = DateTime(
-      today.year,
-      dateOfBirth.month,
-      dateOfBirth.day,
-    );
-    if (today.isBefore(birthdayThisYear)) {
-      age--;
-    }
-    return age;
   }
 
   Future<void> _pickDateOfBirth() async {
@@ -89,20 +66,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
     setState(() {
       _selectedDateOfBirth = picked;
       _dateOfBirthController.text = DateFormat('dd MMM yyyy').format(picked);
-      _ageController.text = _calculateAge(picked).toString();
     });
   }
 
   void _onSave() {
     if (_formKey.currentState?.validate() ?? false) {
       final dateOfBirth = _selectedDateOfBirth;
-      if (dateOfBirth == null) return;
+      final gender = _selectedGender;
+      if (dateOfBirth == null || gender == null) return;
 
       context.read<ProfileBloc>().add(
         UpdateProfileRequested(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
-          age: int.parse(_ageController.text.trim()),
+          gender: gender,
           dateOfBirth: dateOfBirth,
         ),
       );
@@ -174,21 +151,31 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _ageController,
-                      keyboardType: TextInputType.number,
+                    DropdownButtonFormField<Gender>(
+                      value: _selectedGender,
                       decoration: const InputDecoration(
-                        labelText: 'Usia',
-                        prefixIcon: Icon(Icons.cake_outlined),
+                        labelText: 'Jenis Kelamin',
+                        prefixIcon: Icon(Icons.wc_outlined),
                         border: OutlineInputBorder(),
                       ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: Gender.male,
+                          child: Text('Laki-laki'),
+                        ),
+                        DropdownMenuItem(
+                          value: Gender.female,
+                          child: Text('Perempuan'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedGender = value;
+                        });
+                      },
                       validator: (value) {
-                        final age = int.tryParse(value?.trim() ?? '');
-                        if (age == null) {
-                          return 'Usia wajib diisi';
-                        }
-                        if (age < 1 || age > 120) {
-                          return 'Usia harus antara 1 sampai 120 tahun';
+                        if (value == null) {
+                          return 'Jenis kelamin wajib dipilih';
                         }
                         return null;
                       },

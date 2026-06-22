@@ -67,13 +67,13 @@ void main() {
   group('UpdateProfileRequested', () {
     const tName = 'Updated Name';
     const tEmail = 'updated@example.com';
-    const tAge = 21;
+    const tGender = Gender.female;
     final tDateOfBirth = DateTime(2005, 1, 1);
     final tUpdatedProfile = ProfileEntity(
       id: '1',
       name: tName,
       email: tEmail,
-      age: tAge,
+      gender: tGender,
       dateOfBirth: tDateOfBirth,
     );
 
@@ -85,7 +85,7 @@ void main() {
             UpdateProfileParams(
               name: tName,
               email: tEmail,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),
@@ -97,7 +97,7 @@ void main() {
             UpdateProfileRequested(
               name: tName,
               email: tEmail,
-              age: tAge,
+              gender: tGender,
               dateOfBirth: tDateOfBirth,
             ),
           ),

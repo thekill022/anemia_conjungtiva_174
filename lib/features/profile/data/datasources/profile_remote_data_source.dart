@@ -7,7 +7,7 @@ abstract class ProfileRemoteDataSource {
   Future<ProfileModel> updateProfile({
     required String name,
     required String email,
-    required int age,
+    required String gender,
     required DateTime dateOfBirth,
   });
 }
@@ -27,7 +27,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<ProfileModel> updateProfile({
     required String name,
     required String email,
-    required int age,
+    required String gender,
     required DateTime dateOfBirth,
   }) async {
     final response = await apiClient.put<Map<String, dynamic>>(
@@ -35,7 +35,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       body: {
         'name': name,
         'email': email,
-        'age': age,
+        'gender': gender,
         'date_of_birth': _formatDateOnly(dateOfBirth),
       },
     );

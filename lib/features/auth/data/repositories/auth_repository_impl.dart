@@ -40,7 +40,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String name,
     required String email,
     required String password,
-    required int age,
+    required Gender gender,
     required DateTime dateOfBirth,
   }) async {
     return _authenticate(
@@ -48,10 +48,19 @@ class AuthRepositoryImpl implements AuthRepository {
         name: name,
         email: email,
         password: password,
-        age: age,
+        gender: _genderToApiValue(gender),
         dateOfBirth: dateOfBirth,
       ),
     );
+  }
+
+  String _genderToApiValue(Gender gender) {
+    switch (gender) {
+      case Gender.male:
+        return 'male';
+      case Gender.female:
+        return 'female';
+    }
   }
 
   Future<Either<Failure, UserEntity>> _authenticate(

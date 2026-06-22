@@ -12,7 +12,7 @@ abstract class AuthRepository {
     required String name,
     required String email,
     required String password,
-    required int age,
+    required Gender gender,
     required DateTime dateOfBirth,
   });
 

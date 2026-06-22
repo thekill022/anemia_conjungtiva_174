@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:final_ucp/features/auth/domain/entities/user_entity.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_state.dart';
@@ -17,10 +18,10 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _ageController = TextEditingController();
   final _dateOfBirthController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  Gender? _selectedGender;
   DateTime? _selectedDateOfBirth;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -29,25 +30,10 @@ class _RegisterPageState extends State<RegisterPage> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _ageController.dispose();
     _dateOfBirthController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
-  }
-
-  int _calculateAge(DateTime dateOfBirth) {
-    final today = DateTime.now();
-    var age = today.year - dateOfBirth.year;
-    final birthdayThisYear = DateTime(
-      today.year,
-      dateOfBirth.month,
-      dateOfBirth.day,
-    );
-    if (today.isBefore(birthdayThisYear)) {
-      age--;
-    }
-    return age;
   }
 
   Future<void> _pickDateOfBirth() async {
@@ -64,21 +50,21 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() {
       _selectedDateOfBirth = picked;
       _dateOfBirthController.text = DateFormat('dd MMM yyyy').format(picked);
-      _ageController.text = _calculateAge(picked).toString();
     });
   }
 
   void _onRegisterPressed() {
     if (_formKey.currentState?.validate() ?? false) {
       final dateOfBirth = _selectedDateOfBirth;
-      if (dateOfBirth == null) return;
+      final gender = _selectedGender;
+      if (dateOfBirth == null || gender == null) return;
 
       context.read<AuthBloc>().add(
         RegisterRequested(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
-          age: int.parse(_ageController.text.trim()),
+          gender: gender,
           dateOfBirth: dateOfBirth,
         ),
       );
@@ -158,18 +144,35 @@ class _RegisterPageState extends State<RegisterPage> {
                   },
                 ),
                 const SizedBox(height: 14),
-                AuthTextField(
-                  controller: _ageController,
-                  label: 'Usia',
-                  icon: Icons.cake_outlined,
-                  keyboardType: TextInputType.number,
+                DropdownButtonFormField<Gender>(
+                  value: _selectedGender,
+                  decoration: InputDecoration(
+                    labelText: 'Jenis Kelamin',
+                    prefixIcon: const Icon(Icons.wc_outlined),
+                    filled: true,
+                    fillColor: const Color(0xFFF9FAFB),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: Gender.male,
+                      child: Text('Laki-laki'),
+                    ),
+                    DropdownMenuItem(
+                      value: Gender.female,
+                      child: Text('Perempuan'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedGender = value;
+                    });
+                  },
                   validator: (value) {
-                    final age = int.tryParse(value?.trim() ?? '');
-                    if (age == null) {
-                      return 'Usia wajib diisi';
-                    }
-                    if (age < 1 || age > 120) {
-                      return 'Usia harus antara 1 sampai 120 tahun';
+                    if (value == null) {
+                      return 'Jenis kelamin wajib dipilih';
                     }
                     return null;
                   },

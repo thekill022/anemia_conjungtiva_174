@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:final_ucp/features/profile/domain/entities/profile_entity.dart';
 import 'package:final_ucp/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:final_ucp/features/profile/presentation/bloc/profile_event.dart';
 import 'package:final_ucp/features/profile/presentation/bloc/profile_state.dart';
@@ -151,9 +152,6 @@ class _ProfilePageState extends State<ProfilePage> {
             }
 
             final dateOfBirth = profile.dateOfBirth;
-            final age =
-                profile.age ??
-                (dateOfBirth != null ? _calculateAge(dateOfBirth) : null);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -235,10 +233,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                         const Divider(height: 1, indent: 56, endIndent: 16),
                         _ProfileInfoTile(
-                          icon: Icons.cake_outlined,
+                          icon: Icons.wc_outlined,
                           iconColor: colorScheme.primary,
-                          label: 'Usia',
-                          value: age != null ? '$age tahun' : '-',
+                          label: 'Jenis Kelamin',
+                          value: _genderLabel(profile.gender),
                         ),
                         const Divider(height: 1, indent: 56, endIndent: 16),
                         _ProfileInfoTile(
@@ -298,18 +296,15 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  int _calculateAge(DateTime dateOfBirth) {
-    final today = DateTime.now();
-    var age = today.year - dateOfBirth.year;
-    final birthdayThisYear = DateTime(
-      today.year,
-      dateOfBirth.month,
-      dateOfBirth.day,
-    );
-    if (today.isBefore(birthdayThisYear)) {
-      age--;
+  String _genderLabel(Gender? gender) {
+    switch (gender) {
+      case Gender.male:
+        return 'Laki-laki';
+      case Gender.female:
+        return 'Perempuan';
+      case null:
+        return '-';
     }
-    return age;
   }
 }
 
