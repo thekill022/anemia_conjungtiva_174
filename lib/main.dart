@@ -41,6 +41,7 @@ import 'package:final_ucp/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:final_ucp/features/screening_history/data/datasources/screening_history_remote_data_source.dart';
 import 'package:final_ucp/features/screening_history/data/repositories/screening_history_repository_impl.dart';
 import 'package:final_ucp/features/screening_history/domain/repositories/screening_history_repository.dart';
+import 'package:final_ucp/features/screening_history/domain/usecases/delete_screening_history.dart';
 import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history.dart';
 import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history_detail.dart';
 import 'package:final_ucp/features/screening_history/presentation/bloc/screening_history_bloc.dart';
@@ -172,6 +173,12 @@ class MyApp extends StatelessWidget {
                 context.read<ScreeningHistoryRepository>(),
               ),
         ),
+        RepositoryProvider(
+          create:
+              (context) => DeleteScreeningHistory(
+                context.read<ScreeningHistoryRepository>(),
+              ),
+        ),
         RepositoryProvider<ProfileRemoteDataSource>(
           create:
               (context) =>
@@ -225,6 +232,8 @@ class MyApp extends StatelessWidget {
                   getScreeningHistory: context.read<GetScreeningHistory>(),
                   getScreeningHistoryDetail:
                       context.read<GetScreeningHistoryDetail>(),
+                  deleteScreeningHistory:
+                      context.read<DeleteScreeningHistory>(),
                 ),
           ),
           BlocProvider(
