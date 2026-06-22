@@ -76,6 +76,20 @@ class ApiClient {
     );
   }
 
+  Future<T> delete<T>(
+    String path, {
+    Duration? timeout,
+    bool retryable = false,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+
+    return _executeRequest(
+      () => client.delete(uri, headers: _headers),
+      timeout: timeout ?? ApiConfig.defaultTimeout,
+      retryable: retryable,
+    );
+  }
+
   Future<T> _executeRequest<T>(
     Future<http.Response> Function() requestFn, {
     required Duration timeout,
