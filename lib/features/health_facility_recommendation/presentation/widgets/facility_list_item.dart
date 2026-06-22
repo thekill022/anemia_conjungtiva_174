@@ -55,6 +55,11 @@ class FacilityListItem extends StatelessWidget {
     return '${(distance / 1000).toStringAsFixed(1)} km';
   }
 
+  String _capitalizeCategory(String category) {
+    if (category.isEmpty) return category;
+    return category[0].toUpperCase() + category.substring(1);
+  }
+
   Future<void> _openInMaps() async {
     final url =
         'https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lon}';
@@ -98,6 +103,7 @@ class FacilityListItem extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -106,26 +112,19 @@ class FacilityListItem extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      facility.category,
+                      _capitalizeCategory(facility.category),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    if (facility.address != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        facility.address!,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
                     if (facility.distance != null) ...[
                       const SizedBox(height: 4),
                       Row(
@@ -135,6 +134,8 @@ class FacilityListItem extends StatelessWidget {
                           Text(
                             _formatDistance(facility.distance),
                             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),

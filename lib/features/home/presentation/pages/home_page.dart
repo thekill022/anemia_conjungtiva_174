@@ -3,10 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/bloc/screening_bloc.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/bloc/screening_event.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/pages/camera_capture_page.dart';
-import 'package:final_ucp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:final_ucp/features/profile/presentation/pages/profile_page.dart';
 import 'package:final_ucp/features/screening_history/presentation/pages/history_page.dart';
-import 'package:final_ucp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:final_ucp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:final_ucp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:final_ucp/features/health_facility_recommendation/presentation/pages/health_facility_map_page.dart';
 
@@ -15,8 +14,6 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
@@ -26,11 +23,13 @@ class HomePage extends StatelessWidget {
         title: const Text('Screening Anemia'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.person_outline),
             onPressed: () {
-              context.read<AuthBloc>().add(const LogoutRequested());
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProfilePage()),
+              );
             },
-            tooltip: 'Logout',
+            tooltip: 'Profil',
           ),
         ],
       ),
@@ -60,8 +59,6 @@ class HomePage extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 22),
-                const _SectionTitle(title: 'Menu Utama'),
-                const SizedBox(height: 10),
                 _HomeActionTile(
                   icon: Icons.history_rounded,
                   iconColor: const Color(0xFF15803D),
@@ -86,19 +83,6 @@ class HomePage extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) => const HealthFacilityMapPage(),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                _HomeActionTile(
-                  icon: Icons.person_rounded,
-                  iconColor: colorScheme.primary,
-                  iconBackground: colorScheme.primaryContainer,
-                  title: 'Profil',
-                  subtitle: 'Lihat dan edit data akun Anda',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ProfilePage()),
                     );
                   },
                 ),
@@ -320,22 +304,6 @@ class _PrimaryScreeningCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-
-  const _SectionTitle({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }

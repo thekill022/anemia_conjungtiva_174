@@ -66,7 +66,7 @@ class _QuestionnaireToXgbFeaturesMapper {
 }
 
 class XgboostInferenceServiceImpl implements XgboostInferenceService {
-  // Model baru dari anemia_tabular_xgb_mvp_tuned.onnx
+  // Model XGBoost dalam format ONNX (hasil konversi pipeline sklearn).
   static const String _modelAsset = 'assets/models/anemia_tabular_xgb.onnx';
 
   OrtSession? _session;
@@ -94,10 +94,11 @@ class XgboostInferenceServiceImpl implements XgboostInferenceService {
 
   Future<String> _loadModelFromAssets() async {
     final tempDir = await getTemporaryDirectory();
-    final modelFile = File('${tempDir.path}/xgboost_model.onnx');
+    final modelFile = File('${tempDir.path}/anemia_tabular_xgb.onnx');
 
+    // Hapus file lama jika ada untuk memastikan model terbaru dari assets
     if (await modelFile.exists()) {
-      return modelFile.path;
+      await modelFile.delete();
     }
 
     final byteData = await rootBundle.load(_modelAsset);

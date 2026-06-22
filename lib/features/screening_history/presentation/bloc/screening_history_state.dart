@@ -15,11 +15,29 @@ final class ScreeningHistoryLoading extends ScreeningHistoryState {}
 
 final class ScreeningHistoryLoaded extends ScreeningHistoryState {
   final List<ScreeningHistoryEntity> history;
+  final int currentPage;
+  final bool hasReachedMax;
 
-  const ScreeningHistoryLoaded({required this.history});
+  const ScreeningHistoryLoaded({
+    required this.history,
+    this.currentPage = 1,
+    this.hasReachedMax = false,
+  });
+
+  ScreeningHistoryLoaded copyWith({
+    List<ScreeningHistoryEntity>? history,
+    int? currentPage,
+    bool? hasReachedMax,
+  }) {
+    return ScreeningHistoryLoaded(
+      history: history ?? this.history,
+      currentPage: currentPage ?? this.currentPage,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+    );
+  }
 
   @override
-  List<Object?> get props => [history];
+  List<Object?> get props => [history, currentPage, hasReachedMax];
 }
 
 final class ScreeningHistoryDetailLoaded extends ScreeningHistoryState {

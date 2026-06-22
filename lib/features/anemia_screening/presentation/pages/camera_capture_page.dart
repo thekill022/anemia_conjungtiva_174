@@ -55,7 +55,10 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     context.read<ScreeningBloc>().add(
           ScreeningImageCaptured(imagePath: _imagePath!),
         );
+  }
 
+  void _navigateToQuestionnaire() {
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const QuestionnairePage()),
     );
@@ -67,90 +70,118 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
       appBar: AppBar(
         title: const Text('Ambil Foto Konjungtiva'),
       ),
-      body: BlocListener<ScreeningBloc, ScreeningState>(
+      body: BlocConsumer<ScreeningBloc, ScreeningState>(
         listener: (context, state) {
-          if (state.status == ScreeningStatus.error) {
+          if (state.status == ScreeningStatus.imageCaptured) {
+            _navigateToQuestionnaire();
+          } else if (state.status == ScreeningStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage ?? 'Terjadi kesalahan')),
             );
           }
         },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        builder: (context, state) {
+          final isLoading = state.status == ScreeningStatus.loading;
+
+          return Stack(
             children: [
-              const Text(
-                'Posisikan kamera sedemikian rupa sehingga bagian dalam '
-                'kelopak mata bawah (konjungtiva) terlihat jelas dan terang.',
-                style: TextStyle(color: Colors.grey),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey[300]!),
-                  ),
-                  child: _imagePath == null
-                      ? const Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.camera_alt_outlined,
-                                size: 64,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(height: 16),
-                              Text(
-                                'Belum ada foto',
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ClipRRect(
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Posisikan kamera sedemikian rupa sehingga bagian dalam '
+                      'kelopak mata bawah (konjungtiva) terlihat jelas dan terang.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(16),
-                          child: Image.file(
-                            File(_imagePath!),
-                            fit: BoxFit.cover,
+                          border: Border.all(color: Colors.grey[300]!),
+                        ),
+                        child: _imagePath == null
+                            ? const Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 64,
+                                      color: Colors.grey,
+                                    ),
+                                    SizedBox(height: 16),
+                                    Text(
+                                      'Belum ada foto',
+                                      style: TextStyle(color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image.file(
+                                  File(_imagePath!),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: isLoading ? null : _pickFromGallery,
+                            icon: const Icon(Icons.photo_library),
+                            label: const Text('Galeri'),
                           ),
                         ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: isLoading ? null : _captureImage,
+                            icon: const Icon(Icons.camera_alt),
+                            label: const Text('Kamera'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed:
+                          (_imagePath != null && !isLoading) ? _onContinue : null,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: const Text('Lanjut ke Kuesioner'),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _pickFromGallery,
-                      icon: const Icon(Icons.photo_library),
-                      label: const Text('Galeri'),
+              if (isLoading)
+                Container(
+                  color: Colors.black38,
+                  child: const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text(
+                          'Menganalisis foto konjungtiva...',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _captureImage,
-                      icon: const Icon(Icons.camera_alt),
-                      label: const Text('Kamera'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _imagePath != null ? _onContinue : null,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                child: const Text('Lanjut ke Kuesioner'),
-              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

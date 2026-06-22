@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:final_ucp/core/constants/api_config.dart';
 import 'package:final_ucp/features/health_facility_recommendation/domain/entities/health_facility_entity.dart';
 
 class FacilityMapView extends StatelessWidget {
@@ -45,12 +46,15 @@ class FacilityMapView extends StatelessWidget {
         maxZoom: 18,
       ),
       children: [
-        // TODO: Per AGENTS.md, akses OpenStreetMap wajib melalui backend proxy.
-        // Ganti urlTemplate ke endpoint proxy backend begitu tersedia,
-        // atau gunakan tile provider lain yang diizinkan langsung.
+        // Tile diambil melalui backend proxy sesuai AGENTS.md
+        // Endpoint: GET /api/v1/health-facilities/tiles/{z}/{x}/{y}.png
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: '${ApiConfig.baseUrl}/health-facilities/tiles/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.example.final_ucp',
+          evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
+          errorTileCallback: (tile, error, stackTrace) {
+            debugPrint('Gagal memuat tile peta: $error');
+          },
         ),
         MarkerLayer(
           markers: [
@@ -98,7 +102,6 @@ class FacilityMapView extends StatelessWidget {
               Marker(
                 point: LatLng(selectedFacility!.lat, selectedFacility!.lon),
                 width: 200,
-                height: 80,
                 alignment: Alignment.bottomCenter,
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 50),
@@ -126,6 +129,8 @@ class FacilityMapView extends StatelessWidget {
                                 fontSize: 11,
                                 color: Colors.grey[600],
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                         ],
                       ),

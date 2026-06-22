@@ -17,7 +17,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
   @override
   Future<ProfileModel> getProfile() async {
-    final response = await apiClient.get<Map<String, dynamic>>('/users/profile');
+    final response = await apiClient.get<Map<String, dynamic>>('/auth/profile');
     return ProfileModel.fromJson(response);
   }
 
@@ -27,7 +27,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     required String email,
   }) async {
     final response = await apiClient.put<Map<String, dynamic>>(
-      '/users/profile',
+      '/auth/profile',
       body: {
         'name': name,
         'email': email,

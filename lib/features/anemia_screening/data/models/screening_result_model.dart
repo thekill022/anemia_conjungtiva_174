@@ -3,23 +3,25 @@ import 'package:final_ucp/features/anemia_screening/domain/entities/screening_re
 class ScreeningResultModel {
   final String? id;
   final String? userId;
-  final String? imagePath;
-  final double imageScore;
-  final double questionnaireScore;
   final double finalScore;
-  final String riskLevel;
-  final List<Map<String, dynamic>> answers;
+  final String riskLabel;
+  final String? recommendation;
+  final String? screeningResult;
+  final double questionnaireScore;
+  final double eyeScore;
+  final List<Map<String, dynamic>> answerJson;
   final DateTime? createdAt;
 
   const ScreeningResultModel({
     this.id,
     this.userId,
-    this.imagePath,
-    required this.imageScore,
-    required this.questionnaireScore,
     required this.finalScore,
-    required this.riskLevel,
-    required this.answers,
+    required this.riskLabel,
+    this.recommendation,
+    this.screeningResult,
+    required this.questionnaireScore,
+    required this.eyeScore,
+    required this.answerJson,
     this.createdAt,
   });
 
@@ -27,12 +29,13 @@ class ScreeningResultModel {
     return ScreeningResultModel(
       id: entity.id,
       userId: entity.userId,
-      imagePath: entity.imagePath,
-      imageScore: entity.imageScore,
-      questionnaireScore: entity.questionnaireScore,
       finalScore: entity.finalScore,
-      riskLevel: _riskLevelToString(entity.riskLevel),
-      answers: entity.answers
+      riskLabel: _riskLevelToString(entity.riskLevel),
+      recommendation: entity.recommendation,
+      screeningResult: entity.screeningResult,
+      questionnaireScore: entity.questionnaireScore,
+      eyeScore: entity.eyeScore,
+      answerJson: entity.answers
           .map((answer) => {
                 'questionId': answer.questionId,
                 'value': answer.value,
@@ -46,12 +49,13 @@ class ScreeningResultModel {
     return {
       if (id != null) 'id': id,
       if (userId != null) 'userId': userId,
-      if (imagePath != null) 'imagePath': imagePath,
-      'imageScore': imageScore,
-      'questionnaireScore': questionnaireScore,
-      'finalScore': finalScore,
-      'riskLevel': riskLevel,
-      'answers': answers,
+      'final_score': finalScore,
+      'risk_label': riskLabel,
+      if (recommendation != null) 'recommendation': recommendation,
+      if (screeningResult != null) 'screening_result': screeningResult,
+      'questionnaire_score': questionnaireScore,
+      'eye_score': eyeScore,
+      'answer_json': answerJson,
       if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     };
   }

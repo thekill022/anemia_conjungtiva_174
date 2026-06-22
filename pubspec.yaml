@@ -79,7 +79,7 @@ flutter:
     - assets/config/screening_config.json
     # Model MobileNet untuk analisis konjungtiva (anemia_cnn)
     - assets/models/conjunctiva_mobilenet.tflite
-    # Model XGBoost untuk data tabular (anemia_tabular_xgb)
+    # Model XGBoost untuk data tabular
     - assets/models/anemia_tabular_xgb.onnx
 
   # To add assets to your application, add an assets section, like this:

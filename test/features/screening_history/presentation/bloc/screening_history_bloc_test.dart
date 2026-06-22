@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:final_ucp/core/errors/failures.dart';
-import 'package:final_ucp/core/usecases/usecase.dart';
 import 'package:final_ucp/features/anemia_screening/domain/entities/screening_result_entity.dart';
 import 'package:final_ucp/features/screening_history/domain/entities/screening_history_entity.dart';
 import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history.dart';
@@ -56,21 +55,21 @@ void main() {
     blocTest<ScreeningHistoryBloc, ScreeningHistoryState>(
       'emits [ScreeningHistoryLoading, ScreeningHistoryLoaded] when fetch succeeds',
       setUp: () {
-        when(() => mockGetHistory(const NoParams()))
+        when(() => mockGetHistory(const GetScreeningHistoryParams(page: 1, limit: 10)))
             .thenAnswer((_) async => Right(tHistory));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(const FetchScreeningHistoryRequested()),
       expect: () => [
         ScreeningHistoryLoading(),
-        ScreeningHistoryLoaded(history: tHistory),
+        ScreeningHistoryLoaded(history: tHistory, hasReachedMax: true),
       ],
     );
 
     blocTest<ScreeningHistoryBloc, ScreeningHistoryState>(
       'emits [ScreeningHistoryLoading, ScreeningHistoryError] when fetch fails',
       setUp: () {
-        when(() => mockGetHistory(const NoParams())).thenAnswer(
+        when(() => mockGetHistory(const GetScreeningHistoryParams(page: 1, limit: 10))).thenAnswer(
           (_) async => const Left(NetworkFailure('Network error')),
         );
       },

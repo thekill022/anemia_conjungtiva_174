@@ -4,7 +4,10 @@ import 'package:final_ucp/features/anemia_screening/domain/entities/screening_re
 import 'package:final_ucp/features/screening_history/domain/entities/screening_history_entity.dart';
 
 abstract class ScreeningHistoryRepository {
-  Future<Either<Failure, List<ScreeningHistoryEntity>>> getHistory();
+  Future<Either<Failure, List<ScreeningHistoryEntity>>> getHistory({
+    required int page,
+    required int limit,
+  });
 
   Future<Either<Failure, ScreeningResultEntity>> getHistoryDetail(String id);
 }

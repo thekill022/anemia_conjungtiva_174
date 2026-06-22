@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_ucp/features/anemia_screening/domain/entities/screening_result_entity.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/bloc/screening_bloc.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/bloc/screening_event.dart';
+import 'package:final_ucp/features/anemia_screening/presentation/bloc/screening_state.dart';
 import 'package:final_ucp/features/anemia_screening/presentation/pages/screening_result_page.dart';
 
 class QuestionnaireItem {
@@ -76,7 +77,10 @@ class _QuestionnairePageState extends State<QuestionnairePage> {
     context.read<ScreeningBloc>().add(
           ScreeningQuestionnaireSubmitted(answers: answers),
         );
+  }
 
+  void _navigateToResult() {
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const ScreeningResultPage()),
     );
@@ -88,58 +92,94 @@ class _QuestionnairePageState extends State<QuestionnairePage> {
       appBar: AppBar(
         title: const Text('Kuesioner Gizi'),
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: _questions.length + 1,
-        itemBuilder: (context, index) {
-          if (index == _questions.length) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: ElevatedButton(
-                onPressed: _isComplete ? _onSubmit : null,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text('Lihat Hasil Skrining'),
-              ),
+      body: BlocConsumer<ScreeningBloc, ScreeningState>(
+        listener: (context, state) {
+          if (state.status == ScreeningStatus.questionnaireAnswered) {
+            _navigateToResult();
+          } else if (state.status == ScreeningStatus.error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.errorMessage ?? 'Terjadi kesalahan')),
             );
           }
+        },
+        builder: (context, state) {
+          final isLoading = state.status == ScreeningStatus.loading;
 
-          final question = _questions[index];
-          final selectedValue = _answers[question.id];
+          return Stack(
+            children: [
+              ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _questions.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == _questions.length) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: ElevatedButton(
+                        onPressed: (isLoading || !_isComplete) ? null : _onSubmit,
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        child: const Text('Lihat Hasil Skrining'),
+                      ),
+                    );
+                  }
 
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${index + 1}. ${question.question}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                  final question = _questions[index];
+                  final selectedValue = _answers[question.id];
+
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${index + 1}. ${question.question}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ...question.options.asMap().entries.map((entry) {
+                            return RadioListTile<int>(
+                              title: Text(entry.value),
+                              value: entry.key,
+                              groupValue: selectedValue,
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              onChanged: (value) {
+                                if (value != null) {
+                                  _onOptionSelected(question.id, value);
+                                }
+                              },
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              if (isLoading)
+                Container(
+                  color: Colors.black38,
+                  child: const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text(
+                          'Menghitung skor kuesioner...',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ...question.options.asMap().entries.map((entry) {
-                    return RadioListTile<int>(
-                      title: Text(entry.value),
-                      value: entry.key,
-                      groupValue: selectedValue,
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      onChanged: (value) {
-                        if (value != null) {
-                          _onOptionSelected(question.id, value);
-                        }
-                      },
-                    );
-                  }),
-                ],
-              ),
-            ),
+                ),
+            ],
           );
         },
       ),

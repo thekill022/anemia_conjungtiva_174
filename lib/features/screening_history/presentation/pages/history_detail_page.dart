@@ -127,7 +127,7 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 12),
-                        _buildScoreRow('Skor Citra', detail.imageScore),
+                        _buildScoreRow('Skor Mata', detail.eyeScore),
                         const SizedBox(height: 8),
                         _buildScoreRow(
                           'Skor Kuesioner',

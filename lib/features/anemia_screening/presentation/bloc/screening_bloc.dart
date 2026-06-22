@@ -42,16 +42,23 @@ class ScreeningBloc extends Bloc<ScreeningEvent, ScreeningState> {
       ClassifyImageParams(imagePath: event.imagePath),
     );
 
-    result.fold(
-      (failure) => emit(state.copyWith(
+    await result.fold(
+      (failure) async => emit(state.copyWith(
         status: ScreeningStatus.error,
         errorMessage: failure.message,
       )),
-      (score) => emit(state.copyWith(
-        status: ScreeningStatus.imageCaptured,
-        imagePath: event.imagePath,
-        imageScore: score,
-      )),
+      (score) async {
+        emit(state.copyWith(
+          status: ScreeningStatus.imageCaptured,
+          imagePath: event.imagePath,
+          imageScore: score,
+        ));
+        // If the questionnaire is already answered, compute the final result
+        // automatically so the result page doesn't have to wait.
+        if (state.questionnaireScore != null) {
+          await _computeFinalScore(emit);
+        }
+      },
     );
   }
 
@@ -65,16 +72,23 @@ class ScreeningBloc extends Bloc<ScreeningEvent, ScreeningState> {
       PredictFromQuestionnaireParams(answers: event.answers),
     );
 
-    result.fold(
-      (failure) => emit(state.copyWith(
+    await result.fold(
+      (failure) async => emit(state.copyWith(
         status: ScreeningStatus.error,
         errorMessage: failure.message,
       )),
-      (score) => emit(state.copyWith(
-        status: ScreeningStatus.questionnaireAnswered,
-        answers: event.answers,
-        questionnaireScore: score,
-      )),
+      (score) async {
+        emit(state.copyWith(
+          status: ScreeningStatus.questionnaireAnswered,
+          answers: event.answers,
+          questionnaireScore: score,
+        ));
+        // If the image score is already available, compute the final result
+        // automatically so the result page doesn't have to wait.
+        if (state.imageScore != null) {
+          await _computeFinalScore(emit);
+        }
+      },
     );
   }
 
@@ -82,6 +96,10 @@ class ScreeningBloc extends Bloc<ScreeningEvent, ScreeningState> {
     ScreeningComputeRequested event,
     Emitter<ScreeningState> emit,
   ) async {
+    await _computeFinalScore(emit);
+  }
+
+  Future<void> _computeFinalScore(Emitter<ScreeningState> emit) async {
     if (state.imageScore == null || state.questionnaireScore == null) {
       emit(state.copyWith(
         status: ScreeningStatus.error,

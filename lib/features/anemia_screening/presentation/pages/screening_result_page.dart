@@ -14,15 +14,7 @@ class ScreeningResultPage extends StatefulWidget {
 }
 
 class _ScreeningResultPageState extends State<ScreeningResultPage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<ScreeningBloc>().add(const ScreeningComputeRequested());
-      }
-    });
-  }
+  String? _lastErrorMessage;
 
   Color _riskColor(RiskLevel level) {
     switch (level) {
@@ -80,13 +72,22 @@ class _ScreeningResultPageState extends State<ScreeningResultPage> {
       body: BlocConsumer<ScreeningBloc, ScreeningState>(
         listener: (context, state) {
           if (state.status == ScreeningStatus.error) {
+            final message = state.errorMessage ?? 'Terjadi kesalahan';
+            // Avoid showing the exact same error message twice in a row.
+            if (message == _lastErrorMessage) return;
+            _lastErrorMessage = message;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(message)));
+          } else if (state.status == ScreeningStatus.submitted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage ?? 'Terjadi kesalahan')),
+              const SnackBar(content: Text('Hasil skrining berhasil disimpan')),
             );
           }
         },
         builder: (context, state) {
           if (state.status == ScreeningStatus.loading ||
+              state.status == ScreeningStatus.imageCaptured ||
               state.status == ScreeningStatus.questionnaireAnswered) {
             return const Center(
               child: Column(
@@ -113,13 +114,10 @@ class _ScreeningResultPageState extends State<ScreeningResultPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Card(
-                  color: _riskColor(result.riskLevel).withValues(alpha: 0.1),
+                  color: _riskColor(result.riskLevel),
+                  elevation: 4,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: _riskColor(result.riskLevel),
-                      width: 2,
-                    ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -130,27 +128,30 @@ class _ScreeningResultPageState extends State<ScreeningResultPage> {
                               ? Icons.check_circle
                               : Icons.warning,
                           size: 64,
-                          color: _riskColor(result.riskLevel),
+                          color: Colors.white,
                         ),
                         const SizedBox(height: 16),
                         Text(
                           _riskLabel(result.riskLevel),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: _riskColor(result.riskLevel),
+                            color: Colors.white,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Skor Akhir: ${(result.finalScore * 100).toStringAsFixed(1)}%',
-                          style: const TextStyle(fontSize: 16),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           _riskDescription(result.riskLevel),
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey[700]),
+                          style: const TextStyle(color: Colors.white70),
                         ),
                       ],
                     ),
@@ -170,7 +171,7 @@ class _ScreeningResultPageState extends State<ScreeningResultPage> {
                         const SizedBox(height: 12),
                         _buildScoreRow(
                           'Skor Citra Konjungtiva',
-                          result.imageScore,
+                          result.eyeScore,
                         ),
                         const SizedBox(height: 8),
                         _buildScoreRow(

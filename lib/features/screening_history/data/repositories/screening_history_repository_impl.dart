@@ -12,9 +12,12 @@ class ScreeningHistoryRepositoryImpl implements ScreeningHistoryRepository {
   const ScreeningHistoryRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<Either<Failure, List<ScreeningHistoryEntity>>> getHistory() async {
+  Future<Either<Failure, List<ScreeningHistoryEntity>>> getHistory({
+    required int page,
+    required int limit,
+  }) async {
     try {
-      final models = await remoteDataSource.getHistory();
+      final models = await remoteDataSource.getHistory(page: page, limit: limit);
       return Right(models.map((model) => model.toEntity()).toList());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message, e.statusCode));

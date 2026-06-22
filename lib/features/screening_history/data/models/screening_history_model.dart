@@ -4,23 +4,23 @@ import 'package:final_ucp/features/screening_history/domain/entities/screening_h
 class ScreeningHistoryModel {
   final String id;
   final double finalScore;
-  final String riskLevel;
+  final String riskLabel;
   final DateTime createdAt;
 
   const ScreeningHistoryModel({
     required this.id,
     required this.finalScore,
-    required this.riskLevel,
+    required this.riskLabel,
     required this.createdAt,
   });
 
   factory ScreeningHistoryModel.fromJson(Map<String, dynamic> json) {
     return ScreeningHistoryModel(
       id: json['id']?.toString() ?? '',
-      finalScore: (json['finalScore'] as num?)?.toDouble() ?? 0.0,
-      riskLevel: json['riskLevel']?.toString() ?? 'low',
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'].toString())
+      finalScore: (json['final_score'] as num?)?.toDouble() ?? 0.0,
+      riskLabel: json['risk_label']?.toString() ?? 'low',
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'].toString())
           : DateTime.now(),
     );
   }
@@ -28,9 +28,9 @@ class ScreeningHistoryModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'finalScore': finalScore,
-      'riskLevel': riskLevel,
-      'createdAt': createdAt.toIso8601String(),
+      'final_score': finalScore,
+      'risk_label': riskLabel,
+      'created_at': createdAt.toIso8601String(),
     };
   }
 
@@ -38,7 +38,7 @@ class ScreeningHistoryModel {
     return ScreeningHistoryEntity(
       id: id,
       finalScore: finalScore,
-      riskLevel: _parseRiskLevel(riskLevel),
+      riskLevel: _parseRiskLevel(riskLabel),
       createdAt: createdAt,
     );
   }

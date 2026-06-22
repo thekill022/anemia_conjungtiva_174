@@ -13,7 +13,9 @@ class ScreeningRemoteDataSourceImpl implements ScreeningRemoteDataSource {
 
   @override
   Future<void> submitScreeningResult(ScreeningResultModel result) async {
-    await apiClient.post(
+    // Use <dynamic> so the ApiClient doesn't try to cast the response body to
+    // void, which would fail if the server returns the created object.
+    await apiClient.post<dynamic>(
       '/screenings',
       body: result.toJson(),
       timeout: ApiConfig.uploadTimeout,

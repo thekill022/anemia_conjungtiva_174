@@ -3,42 +3,44 @@ import 'package:final_ucp/features/anemia_screening/domain/entities/screening_re
 class ScreeningHistoryDetailModel {
   final String id;
   final String? userId;
-  final String? imagePath;
-  final double imageScore;
-  final double questionnaireScore;
   final double finalScore;
-  final String riskLevel;
-  final List<Map<String, dynamic>> answers;
+  final String riskLabel;
+  final String? recommendation;
+  final String? screeningResult;
+  final double questionnaireScore;
+  final double eyeScore;
+  final List<Map<String, dynamic>> answerJson;
   final DateTime createdAt;
 
   const ScreeningHistoryDetailModel({
     required this.id,
     this.userId,
-    this.imagePath,
-    required this.imageScore,
-    required this.questionnaireScore,
     required this.finalScore,
-    required this.riskLevel,
-    required this.answers,
+    required this.riskLabel,
+    this.recommendation,
+    this.screeningResult,
+    required this.questionnaireScore,
+    required this.eyeScore,
+    required this.answerJson,
     required this.createdAt,
   });
 
   factory ScreeningHistoryDetailModel.fromJson(Map<String, dynamic> json) {
     return ScreeningHistoryDetailModel(
       id: json['id']?.toString() ?? '',
-      userId: json['userId']?.toString(),
-      imagePath: json['imagePath']?.toString(),
-      imageScore: (json['imageScore'] as num?)?.toDouble() ?? 0.0,
-      questionnaireScore:
-          (json['questionnaireScore'] as num?)?.toDouble() ?? 0.0,
-      finalScore: (json['finalScore'] as num?)?.toDouble() ?? 0.0,
-      riskLevel: json['riskLevel']?.toString() ?? 'low',
-      answers: (json['answers'] as List<dynamic>?)
+      userId: json['user_id']?.toString(),
+      finalScore: (json['final_score'] as num?)?.toDouble() ?? 0.0,
+      riskLabel: json['risk_label']?.toString() ?? 'low',
+      recommendation: json['recommendation']?.toString(),
+      screeningResult: json['screening_result']?.toString(),
+      questionnaireScore: (json['questionnaire_score'] as num?)?.toDouble() ?? 0.0,
+      eyeScore: (json['eye_score'] as num?)?.toDouble() ?? 0.0,
+      answerJson: (json['answer_json'] as List<dynamic>?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [],
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'].toString())
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'].toString())
           : DateTime.now(),
     );
   }
@@ -47,12 +49,13 @@ class ScreeningHistoryDetailModel {
     return ScreeningResultEntity(
       id: id,
       userId: userId,
-      imagePath: imagePath,
-      imageScore: imageScore,
-      questionnaireScore: questionnaireScore,
       finalScore: finalScore,
-      riskLevel: ScreeningResultModelHelper.parseRiskLevel(riskLevel),
-      answers: answers
+      riskLevel: _parseRiskLevel(riskLabel),
+      recommendation: recommendation,
+      screeningResult: screeningResult,
+      questionnaireScore: questionnaireScore,
+      eyeScore: eyeScore,
+      answers: answerJson
           .map((a) => QuestionnaireAnswer(
                 questionId: a['questionId']?.toString() ?? '',
                 value: (a['value'] as num?)?.toInt() ?? 0,
@@ -61,10 +64,8 @@ class ScreeningHistoryDetailModel {
       createdAt: createdAt,
     );
   }
-}
 
-class ScreeningResultModelHelper {
-  static RiskLevel parseRiskLevel(String value) {
+  static RiskLevel _parseRiskLevel(String value) {
     switch (value.toLowerCase()) {
       case 'medium':
         return RiskLevel.medium;

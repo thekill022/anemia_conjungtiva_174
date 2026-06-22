@@ -11,6 +11,10 @@ final class FetchScreeningHistoryRequested extends ScreeningHistoryEvent {
   const FetchScreeningHistoryRequested();
 }
 
+final class LoadMoreScreeningHistoryRequested extends ScreeningHistoryEvent {
+  const LoadMoreScreeningHistoryRequested();
+}
+
 final class FetchScreeningHistoryDetailRequested extends ScreeningHistoryEvent {
   final String id;
 

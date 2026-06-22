@@ -79,11 +79,10 @@ class ScreeningRepositoryImpl implements ScreeningRepository {
 
       return Right(
         ScreeningResultEntity(
-          imagePath: imagePath,
-          imageScore: imageScore,
-          questionnaireScore: questionnaireScore,
           finalScore: finalScore,
           riskLevel: riskLevel,
+          questionnaireScore: questionnaireScore,
+          eyeScore: imageScore,
           answers: answers,
           createdAt: DateTime.now(),
         ),
