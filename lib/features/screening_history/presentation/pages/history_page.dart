@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_ucp/features/anemia_screening/domain/entities/screening_result_entity.dart';
+import 'package:final_ucp/features/screening_history/domain/usecases/delete_screening_history.dart';
+import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history.dart';
+import 'package:final_ucp/features/screening_history/domain/usecases/get_screening_history_detail.dart';
 import 'package:final_ucp/features/screening_history/presentation/bloc/screening_history_bloc.dart';
 import 'package:final_ucp/features/screening_history/presentation/bloc/screening_history_event.dart';
 import 'package:final_ucp/features/screening_history/presentation/bloc/screening_history_state.dart';
@@ -156,55 +159,147 @@ class _HistoryPageState extends State<HistoryPage> {
                       }
 
                       final item = history[index];
-                      return Card(
-                        elevation: 0,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0xFFE6E8EC)),
+                      return Dismissible(
+                        key: Key(item.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 24),
+                          color: Colors.red,
+                          child: const Icon(Icons.delete, color: Colors.white),
                         ),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          leading: CircleAvatar(
-                            backgroundColor: _riskColor(item.riskLevel),
-                            child: Icon(
-                              item.riskLevel == RiskLevel.low
-                                  ? Icons.check
-                                  : Icons.warning,
-                              color: Colors.white,
+                        confirmDismiss: (direction) async {
+                          return await showDialog(
+                            context: context,
+                            builder:
+                                (context) => AlertDialog(
+                                  title: const Text('Hapus Riwayat'),
+                                  content: const Text(
+                                    'Yakin ingin menghapus riwayat skrining ini?',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(context, false),
+                                      child: const Text('Batal'),
+                                    ),
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(context, true),
+                                      child: const Text('Hapus'),
+                                    ),
+                                  ],
+                                ),
+                          );
+                        },
+                        onDismissed: (direction) {
+                          context.read<ScreeningHistoryBloc>().add(
+                            DeleteScreeningHistoryRequested(id: item.id),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Riwayat berhasil dihapus'),
+                            ),
+                          );
+                        },
+                        child: Card(
+                          color: _riskColor(
+                            item.riskLevel,
+                          ).withValues(alpha: 0.1),
+                          elevation: 0,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(
+                              color: _riskColor(item.riskLevel),
+                              width: 1.5,
                             ),
                           ),
-                          title: Text(
-                            _riskLabel(item.riskLevel),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            DateFormat(
-                              'dd MMM yyyy, HH:mm',
-                            ).format(item.createdAt),
-                            style: TextStyle(color: Colors.grey[600]),
-                          ),
-                          trailing: Text(
-                            '${(item.finalScore * 100).toStringAsFixed(1)}%',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder:
-                                    (_) =>
-                                        HistoryDetailPage(screeningId: item.id),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            leading: Icon(
+                              item.riskLevel == RiskLevel.low
+                                  ? Icons.check_circle
+                                  : Icons.warning,
+                              color: _riskColor(item.riskLevel),
+                              size: 40,
+                            ),
+                            title: Text(
+                              _riskLabel(item.riskLevel),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: _riskColor(item.riskLevel),
                               ),
-                            );
-                          },
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Skor: ${(item.finalScore * 100).toStringAsFixed(1)}%',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  DateFormat(
+                                    'dd MMM yyyy, HH:mm',
+                                  ).format(item.createdAt),
+                                  style: TextStyle(color: Colors.grey[600]),
+                                ),
+                              ],
+                            ),
+                            trailing: const Icon(Icons.arrow_forward_ios),
+                            onTap: () async {
+                              final deleted = await Navigator.of(
+                                context,
+                              ).push<bool>(
+                                MaterialPageRoute(
+                                  builder:
+                                      (_) => BlocProvider(
+                                        create:
+                                            (_) => ScreeningHistoryBloc(
+                                              getScreeningHistory:
+                                                  context
+                                                      .read<
+                                                        GetScreeningHistory
+                                                      >(),
+                                              getScreeningHistoryDetail:
+                                                  context
+                                                      .read<
+                                                        GetScreeningHistoryDetail
+                                                      >(),
+                                              deleteScreeningHistory:
+                                                  context
+                                                      .read<
+                                                        DeleteScreeningHistory
+                                                      >(),
+                                            ),
+                                        child: HistoryDetailPage(
+                                          screeningId: item.id,
+                                        ),
+                                      ),
+                                ),
+                              );
+
+                              if (!context.mounted) return;
+                              if (deleted == true) {
+                                context.read<ScreeningHistoryBloc>().add(
+                                  const FetchScreeningHistoryRequested(),
+                                );
+                              }
+                            },
+                          ),
                         ),
                       );
                     },
                   ),
-            ScreeningHistoryDetailLoaded() => const SizedBox.shrink(),
+            ScreeningHistoryDetailLoaded() ||
+            ScreeningHistoryDeleteSuccess() => const SizedBox.shrink(),
           };
         },
       ),
